@@ -1,0 +1,2 @@
+# optional, Apple Silicon: local illustrations with Z-Image-Turbo (python_image, its own env)
+mflux

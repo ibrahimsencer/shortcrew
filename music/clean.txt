@@ -1,0 +1,1 @@
+volume=-6dB,highpass=f=45,lowpass=f=9500:p=2,equalizer=f=3200:t=q:w=1.0:g=-5,equalizer=f=7000:t=q:w=1.2:g=-4,equalizer=f=250:t=q:w=1.0:g=1.5,acompressor=threshold=-20dB:ratio=2:attack=30:release=300,loudnorm=I=-20:TP=-2:LRA=9,aresample=44100,alimiter=limit=0.79:level=false

@@ -1,0 +1,8 @@
+# core environment (python_core): mixing, rendering, checking
+numpy
+imageio-ffmpeg
+playwright
+faster-whisper
+soundfile
+# voice (python_tts; can be the same env)
+kokoro-onnx

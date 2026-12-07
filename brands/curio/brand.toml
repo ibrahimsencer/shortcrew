@@ -1,0 +1,31 @@
+# Curio: a fictional example brand (a curiosity channel). Copy this folder to start your own.
+name = "Curio"
+tagline = "The world is *stranger* than you think."
+url = "curio.example"
+badge = "*Curio* · nature"   # *word* = accent colour
+logo = "logo.svg"
+illustration_style = "Hand-painted gouache illustration, deep ocean blues and warm amber light, soft paper grain, editorial science magazine style, cinematic composition, no text, no letters"
+music_vol = 0.24
+
+[colors]
+bg = "#0b1220"
+fg = "#f3ede2"
+accent = "#f0a63a"
+accent2 = "#7cc6c2"
+
+[fonts]
+head = 'Georgia, "Times New Roman", serif'
+body = '"Helvetica Neue", Arial, sans-serif'
+
+[voice]
+engine = "kokoro"
+voice = "am_michael"
+speed = 0.95
+lang = "en-us"
+
+[music]
+default = "sparse_piano.m4a"
+curious = "calm_counterpoint.m4a"
+playful = "playful_classical.m4a"
+wonder = "dreamy_chords.m4a"
+tension = "moonlit_tension.m4a"

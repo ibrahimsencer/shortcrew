@@ -1,0 +1,94 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- narrated-illustration: one illustration per line (slow camera move, crossfade), a headline card per line,
+     word-timed captions inside the safe zone, brand end card. Deterministic: everything is a function of seek(t).
+     Rules from real verdicts: frame 0 is already the hook (no fade-in on the first shot); the logo is the brand's file;
+     text stays in y 220–1300 and 180 px clear on the right (Reels/Shorts UI). -->
+<style>
+  :root { --bg:#0d0d10; --fg:#f4efe6; --accent:#e0b04a; --accent2:#7fc8c0;
+          --head: Georgia, "Times New Roman", serif; --body: "Helvetica Neue", Arial, sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:var(--bg); }
+  #stage { position:absolute; inset:0; overflow:hidden; background:radial-gradient(120% 80% at 50% 30%, color-mix(in srgb, var(--accent) 18%, var(--bg)), var(--bg)); }
+  #shots { position:absolute; inset:0; isolation:isolate; }   /* shot z-order stays below the text layers */
+  .shot { position:absolute; inset:-6%; background-size:cover; background-position:center; opacity:0; will-change:transform,opacity; }
+  #shade { position:absolute; inset:0; background:
+           linear-gradient(to bottom, rgba(0,0,0,.62) 0%, rgba(0,0,0,.12) 34%, rgba(0,0,0,0) 50%, rgba(0,0,0,.18) 62%, rgba(0,0,0,.70) 100%); }
+  #grain { position:absolute; inset:0; opacity:.07; mix-blend-mode:overlay;
+           background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  #badge { position:absolute; left:90px; top:232px; font:600 30px/1 var(--body); letter-spacing:.22em; text-transform:uppercase; color:var(--fg); opacity:.82; }
+  #badge em { color:var(--accent); font-style:normal; font-weight:700; }
+  #card { position:absolute; left:90px; right:180px; top:300px; font:500 88px/1.06 var(--head); color:var(--fg);
+          text-shadow:0 4px 30px rgba(0,0,0,.55); letter-spacing:-.01em; }
+  #card em { font-style:italic; color:var(--accent); }
+  #cap { position:absolute; left:90px; right:180px; top:1120px; text-align:center; font:700 62px/1.18 var(--body); color:#fff;
+         text-shadow:0 3px 0 rgba(0,0,0,.55), 0 0 26px rgba(0,0,0,.6); }
+  #cap span.on { color:var(--accent); }
+  #end { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:42px;
+         background:var(--bg); opacity:0; }
+  #end .logo svg { width:520px; height:auto; display:block; }
+  #end .tag { font:500 54px/1.2 var(--head); color:var(--fg); text-align:center; padding:0 140px; }
+  #end .tag em { color:var(--accent); font-style:italic; }
+  #end .url { font:600 36px/1 var(--body); letter-spacing:.12em; color:var(--accent2); }
+</style></head>
+<body><div id="stage"><div id="shots"></div><div id="shade"></div><div id="grain"></div>
+  <div id="badge"></div><div id="card"></div><div id="cap"></div>
+  <div id="end"><div class="logo"><!--__LOGO__--></div><div class="tag"></div><div class="url"></div></div></div>
+<script>
+const TL = __TL__, TH = __THEME__;
+const R = document.documentElement.style;
+for (const [k, v] of Object.entries(TH.colors || {})) R.setProperty('--' + k, v);
+if (TH.fonts && TH.fonts.head) R.setProperty('--head', TH.fonts.head);
+if (TH.fonts && TH.fonts.body) R.setProperty('--body', TH.fonts.body);
+const md = s => (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+document.getElementById('badge').innerHTML = md(TH.badge || ('*' + TH.name + '*'));
+document.querySelector('#end .tag').innerHTML = md((TL.end && TL.end.tag) || TH.tagline);
+document.querySelector('#end .url').textContent = (TL.end && TL.end.url) || TH.url;
+
+// shots: one per line that has an image (a line without image keeps the previous shot)
+const shots = [], holder = document.getElementById('shots'); let pending = 0;
+TL.lines.forEach((ln, i) => {
+  if (!ln.image) return;
+  const el = document.createElement('div'); el.className = 'shot'; holder.appendChild(el);
+  pending++; const im = new Image(); im.onload = im.onerror = () => pending--; im.src = ln.image;
+  el.style.backgroundImage = `url("${ln.image}")`;
+  shots.push({ el, a: ln.a, move: ln.move || ['in', 'right', 'out', 'left'][shots.length % 4] });
+});
+shots.forEach((s, k) => s.b = k + 1 < shots.length ? shots[k + 1].a : TL.total);
+const endAt = TL.lines[TL.lines.length - 1].b + .35;
+const MOVES = { in: p => `scale(${1 + .07 * p})`, out: p => `scale(${1.07 - .07 * p})`,
+                left: p => `scale(1.06) translateX(${2.2 - 4.4 * p}%)`, right: p => `scale(1.06) translateX(${-2.2 + 4.4 * p}%)` };
+
+function seek(t) {
+  const XF = .4;
+  shots.forEach((s, k) => {
+    const p = clamp((t - s.a) / (s.b - s.a + XF));
+    const fin = k === 0 ? 1 : clamp((t - s.a) / XF);           // first shot: fully visible at frame 0 (the hook)
+    s.el.style.opacity = t < s.a && k > 0 ? 0 : fin;
+    s.el.style.transform = MOVES[s.move](ease(p));
+    s.el.style.zIndex = k;
+  });
+  // headline card of the current line; the first one is on screen from frame 0
+  let li = TL.lines.findIndex((l, i) => t < (TL.lines[i + 1] ? TL.lines[i + 1].a : 1e9)); if (li < 0) li = TL.lines.length - 1;
+  const ln = TL.lines[li], c = document.getElementById('card'); let cardTxt = ln.card;
+  for (let i = li; !cardTxt && i >= 0; i--) cardTxt = TL.lines[i].card;      // keep the last card if a line has none
+  if (c.dataset.txt !== cardTxt) { c.innerHTML = md(cardTxt); c.dataset.txt = cardTxt || ''; }
+  const cin = li === 0 ? 1 : clamp((t - ln.a) / .3);
+  c.style.opacity = ln.card || li === 0 ? cin : 1; c.style.transform = `translateY(${(1 - ease(cin)) * 24}px)`;
+  // captions with the spoken word highlighted
+  const cap = TL.captions.find(k => t >= k.a - .05 && t < k.b + .05), capEl = document.getElementById('cap');
+  if (cap) {
+    const ws = TL.words.filter(w => w.start >= cap.a - .01 && w.end <= cap.b + .01);
+    capEl.innerHTML = ws.map(w => `<span class="${t >= w.start && t < w.end + .08 ? 'on' : ''}">${md(w.text)}</span>`).join(' ');
+  } else capEl.innerHTML = '';
+  // end card
+  const e = clamp((t - endAt) / .45);
+  document.getElementById('end').style.opacity = e;
+  for (const id of ['card', 'cap', 'badge']) document.getElementById(id).style.visibility = e >= 1 ? 'hidden' : 'visible';
+}
+window.seek = seek;
+window.ready = () => pending === 0 && document.fonts.status === 'loaded';
+seek(0);
+</script></body></html>

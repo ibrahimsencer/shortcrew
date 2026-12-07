@@ -1,0 +1,18 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+# your work, your taste, your keys: never committed
+projects/*
+!projects/.gitkeep
+shortcrew.local.toml
+.env*
+# generated media (except the small demo shown in the README)
+*.mp4
+!docs/demo/*.mp4
+*.wav
+*.mov
+brands/*/img/*.png
+!brands/curio/img/.gitkeep
+# taste ledgers are private by default
+brands/*/taste.md

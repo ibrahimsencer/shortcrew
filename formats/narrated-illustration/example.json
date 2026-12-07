@@ -1,0 +1,26 @@
+{
+ "brand": "curio",
+ "id": "octopus-hearts",
+ "format": "narrated-illustration",
+ "title": "An octopus has three hearts",
+ "music": "curious",
+ "sources": [
+  "Smithsonian Ocean Portal, cephalopod circulation (verify the page before publishing)",
+  "Wells, M. J. (1983). Circulation in cephalopods. The Mollusca, Vol. 5. Academic Press."
+ ],
+ "lines": [
+  {"text": "An octopus has three hearts.", "card": "Three *hearts*.", "image": "img/01.png",
+   "prompt": "a red octopus floating in dark blue water, three softly glowing warm hearts visible through its translucent body", "move": "in"},
+  {"text": "Two of them push blood through the gills.", "card": "Two for the *gills*.", "image": "img/02.png",
+   "prompt": "close-up of an octopus gill area, two small glowing hearts beside feathery gills, blue water, bubbles"},
+  {"text": "The third one sends it to the rest of the body.", "card": "One for *everything else*.", "image": "img/03.png",
+   "prompt": "an octopus with glowing amber veins spreading from one central heart to its eight arms, anatomical but beautiful"},
+  {"text": "And here's the strange part: that third heart stops when the octopus swims.", "card": "It *stops* when it swims.", "image": "img/04.png",
+   "prompt": "an octopus jetting through open blue water, arms trailing behind, its central heart dimmed and cold"},
+  {"text": "Which may be why octopuses would rather crawl.", "card": "So it *crawls*.", "image": "img/05.png",
+   "prompt": "an octopus calmly crawling across a sandy seabed among rocks and shells, warm light from above, gentle and a bit funny"},
+  {"text": "Oh, and their blood is blue. It carries oxygen with copper, not iron.", "card": "Blue blood. *Copper*, not iron.", "image": "img/06.png",
+   "prompt": "a single drop of luminous blue blood suspended in dark water, copper glints inside it, an octopus eye watching in the background"}
+ ],
+ "end": {"tag": "The world is *stranger* than you think."}
+}
