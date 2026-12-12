@@ -1,0 +1,24 @@
+{
+  "name": "puzzle-pide",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Stick-figure puzzle story (Remotion, 1080x1920, 30fps, 60s)",
+  "scripts": {
+    "studio": "remotion studio",
+    "sfx": "python3 scripts/make_sfx.py",
+    "music": "bash scripts/make_music.sh",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "@remotion/cli": "^4.0.549",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}
