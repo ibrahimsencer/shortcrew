@@ -1,6 +1,6 @@
 # Yaban mersinli pizza (Remotion)
 
-60-second vertical short (1080x1920, 30 fps, 65 s): a kid notices things all day, every noticed thing becomes a
+65-second vertical short (1080x1920, 30 fps): a kid notices things all day, every noticed thing becomes a
 puzzle piece in his backpack; at night only the four pieces that belong together click, he sees a blueberry pizza,
 writes the recipe while making it, eats it, and his mother falls for it too. Cold open: the bite, then a rewind.
 
