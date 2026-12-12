@@ -205,16 +205,7 @@ export const S5Kitchen: React.FC = () => {
           <Icon kind="blueberry" />
         </g>
         {/* arms over the counter (while working) */}
-        {t > 0.6 && t < B.out[1] && <g stroke={ink} strokeWidth={9 * S} strokeLinecap="round" strokeLinejoin="round" fill="none">
-          <path d={`M ${W(j.sh)[0]} ${W(j.sh)[1]} L ${W(j.arm2.el)[0]} ${W(j.arm2.el)[1]} L ${hand2[0]} ${hand2[1]}`} />
-          <path d={`M ${W(j.sh)[0]} ${W(j.sh)[1]} L ${W(j.arm1.el)[0]} ${W(j.arm1.el)[1]} L ${hand1[0]} ${hand1[1]}`} />
-        </g>}
-        {t > 0.6 && t < B.out[1] && (
-          <g>
-            <circle cx={hand1[0]} cy={hand1[1]} r={8 * S} fill={ink} />
-            <circle cx={hand2[0]} cy={hand2[1]} r={8 * S} fill={ink} />
-          </g>
-        )}
+        {t > 0.6 && t < B.out[1] && <Kid x={kx} y={hipY} s={S} pose={pose} face={face} noBag only="arms" />}
         {roll && (
           <g>
             <rect x={Math.min(hand1[0], hand2[0]) - 50} y={(hand1[1] + hand2[1]) / 2 - 14} width={Math.abs(hand1[0] - hand2[0]) + 100} height={28} rx={14} fill="#E9C9A0" stroke={ink} strokeWidth={5} />

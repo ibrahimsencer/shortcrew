@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {PALETTE, SCENES} from '../config';
 import {clamp, lerp, prog, sp, useSceneTime} from '../lib/anim';
-import {Figure, Heart, mixPose, Pose, POSE, walkPose} from '../lib/Figure';
+import {MOM, Figure, Heart, mixPose, Pose, POSE, walkPose} from '../lib/Figure';
 import {Canvas, Confetti, Sparkle} from '../lib/Sets';
 import {KitchenCloseUp} from './S0Open';
 
@@ -43,7 +43,7 @@ export const S6Taste: React.FC = () => {
 
   const mom = (
     <g>
-      <Figure x={momX} y={MOM_HIP} s={MOM_S} facing={-1} pose={momPose} face={momFace} hair="bun" shirt="#2A9D8F" skirt="#E76F51" />
+      <Figure x={momX} y={MOM_HIP} s={MOM_S} facing={-1} pose={momPose} face={momFace} {...MOM} />
       {t > B.momJoy &&
         [0, 1, 2, 3, 4].map((k) => {
           const u = t - B.momJoy - k * 0.12;

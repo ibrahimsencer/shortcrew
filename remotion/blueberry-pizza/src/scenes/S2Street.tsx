@@ -1,9 +1,9 @@
 import React from 'react';
-import {PALETTE, SCENES} from '../config';
+import {LABELS, PALETTE, SCENES} from '../config';
 import {clamp, prog, useSceneTime} from '../lib/anim';
 import {Captions, FONT} from '../lib/Caption';
 import {Notice, SceneCollects} from '../lib/Collect';
-import {bagLocal, Figure, KID, Kid, mixPose, POSE, walkBob, walkPose, worldOf} from '../lib/Figure';
+import {CHEF, bagLocal, Figure, KID, Kid, mixPose, POSE, walkBob, walkPose, worldOf} from '../lib/Figure';
 import {Canvas} from '../lib/Sets';
 
 const SC = SCENES.street;
@@ -105,7 +105,7 @@ const Pizzeria: React.FC<{x: number; t: number}> = ({x, t}) => {
       <rect x={x} y={500} width={400} height={680} fill="#FFF3E0" stroke={ink} strokeWidth={6} />
       <rect x={x + 30} y={540} width={340} height={110} rx={16} fill="#E8433A" stroke={ink} strokeWidth={6} />
       <text x={x + 200} y={622} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={78} fill="#fff" letterSpacing={6}>
-        PİZZA
+        {LABELS.pizzeria}
       </text>
       <defs>
         <clipPath id="pzwin">
@@ -115,7 +115,7 @@ const Pizzeria: React.FC<{x: number; t: number}> = ({x, t}) => {
       <rect x={x + 40} y={820} width={320} height={300} rx={10} fill="#FFE2B8" stroke={ink} strokeWidth={6} />
       <g clipPath="url(#pzwin)">
         <circle cx={x + 290} cy={1000} r={60} fill="#FF8A3D" opacity={0.35} />
-        <Figure x={x + 200} y={1190} s={0.95} pose={chefPose} hat="chef" mustache apron="#fff" shirt="#fff" face={{eyes: h > 0.3 ? 'happy' : 'open', mouth: 'bigSmile', look: 0}} />
+        <Figure x={x + 200} y={1190} s={0.95} pose={chefPose} {...CHEF} face={{eyes: h > 0.3 ? 'happy' : 'open', mouth: 'bigSmile', look: 0}} />
         {h > 0.02 && (
           <g transform={`translate(${x + 200} ${880 - h * 40}) rotate(${t * 720}) scale(1 0.35)`}>
             <circle r={70} fill={PALETTE.dough} stroke={ink} strokeWidth={8} />

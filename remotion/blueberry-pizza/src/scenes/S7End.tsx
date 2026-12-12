@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {IconKind, PALETTE, SCENES} from '../config';
+import {END_LINES, IconKind, PALETTE, SCENES} from '../config';
 import {clamp, sp, useSceneTime} from '../lib/anim';
 import {FONT} from '../lib/Caption';
 import {assembledPos, Piece} from '../lib/Puzzle';
@@ -68,13 +68,13 @@ export const S7End: React.FC = () => {
       </Canvas>
       <AbsoluteFill style={{pointerEvents: 'none'}}>
         <Line t={t} at={B.lines[0]} top={330} size={68} color="#8A8A8A">
-          Hepsi birleşmez.
+          {END_LINES.a}
         </Line>
         <Line t={t} at={B.lines[1]} top={430} size={76} color="#5B26C4">
-          Gerekenler birleşir.
+          {END_LINES.b}
         </Line>
         <Line t={t} at={B.ask} top={1330} size={64} color={ink} card>
-          Bugün sen ne fark ettin?
+          {END_LINES.ask}
         </Line>
       </AbsoluteFill>
     </>

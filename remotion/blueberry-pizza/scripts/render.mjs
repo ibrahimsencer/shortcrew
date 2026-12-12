@@ -1,4 +1,4 @@
-// node scripts/render.mjs                 -> out/yaban-mersinli-pizza.mp4 (+ loudness mastering)
+// node scripts/render.mjs                 -> out/blueberry-pizza.mp4 (+ loudness mastering)
 // node scripts/render.mjs stills 3,9,16   -> out/stills/t03.png ... (seconds)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,7 +51,7 @@ if (process.argv[2] === 'stills') {
     onProgress: ({progress}) => { const p = Math.round(progress * 10); if (p !== globalThis.__p) { globalThis.__p = p; console.log(`${p * 10}%`); } },
   });
   // master the mix: -16 LUFS, true peak -1.5 dBTP (two-pass loudnorm), video stream copied
-  const final = path.join(out, 'yaban-mersinli-pizza.mp4');
+  const final = path.join(out, 'blueberry-pizza.mp4');
   let m = {};
   try {
     m = JSON.parse(execFileSync('bash', ['-c', `ffmpeg -hide_banner -i "${raw}" -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p'`]).toString());

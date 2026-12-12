@@ -14,5 +14,5 @@ npm install
 ./scripts/get_music.sh            # optional: without it the video renders with sfx only
 python3 scripts/make_sfx.py
 node scripts/render.mjs stills 3,9,16   # look first
-node scripts/render.mjs                  # -> out/yaban-mersinli-pizza.mp4 (-16 LUFS master)
+node scripts/render.mjs                  # -> out/blueberry-pizza.mp4 (-16 LUFS master)
 ```

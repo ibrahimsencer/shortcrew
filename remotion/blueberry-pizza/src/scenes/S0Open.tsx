@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {PALETTE, SCENES} from '../config';
+import {LABELS, PALETTE, SCENES} from '../config';
 import {clamp, prog, useSceneTime} from '../lib/anim';
 import {Captions, FONT} from '../lib/Caption';
 import {Kid, mixPose, Pose, POSE} from '../lib/Figure';
@@ -122,7 +122,7 @@ const Rewind: React.FC<{t: number}> = ({t}) => {
         <svg width={120} height={70} viewBox="0 0 120 70">
           <path d="M 58 5 L 8 35 L 58 65 Z M 112 5 L 62 35 L 112 65 Z" fill="#fff" />
         </svg>
-        <div style={{fontFamily: FONT, fontWeight: 900, fontSize: 70, color: '#fff', letterSpacing: 6, textShadow: '4px 4px 0 #E23A2E'}}>GERİ SAR</div>
+        <div style={{fontFamily: FONT, fontWeight: 900, fontSize: 70, color: '#fff', letterSpacing: 6, textShadow: '4px 4px 0 #E23A2E'}}>{LABELS.rewind}</div>
       </div>
     </AbsoluteFill>
   );

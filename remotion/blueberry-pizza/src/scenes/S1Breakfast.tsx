@@ -3,7 +3,7 @@ import {PALETTE, SCENES} from '../config';
 import {lerp, prog, sp, useSceneTime} from '../lib/anim';
 import {Captions} from '../lib/Caption';
 import {Notice, SceneCollects} from '../lib/Collect';
-import {bagLocal, Figure, KID, Kid, mixPose, Pose, POSE, runPose, worldOf} from '../lib/Figure';
+import {GRANDPA, bagLocal, Figure, KID, Kid, mixPose, Pose, POSE, runPose, worldOf} from '../lib/Figure';
 import {Icon} from '../lib/Icons';
 import {Canvas, Floor, Window} from '../lib/Sets';
 
@@ -88,7 +88,7 @@ export const S1Breakfast: React.FC = () => {
           <rect x={840} y={1556} width={170} height={26} rx={8} fill={PALETTE.wood} />
           <path d="M 860 1582 L 860 1700 M 990 1582 L 990 1700 M 1000 1556 L 1010 1250" />
         </g>
-        <Figure x={900} y={1556} s={1.25} facing={-1} pose={gp} hair="bald" glasses mustache shirt="#7FA7D9" face={{eyes: spread ? 'happy' : 'open', mouth: 'smile', look: 14}}
+        <Figure x={900} y={1556} s={1.25} facing={-1} pose={gp} {...GRANDPA} face={{eyes: spread ? 'happy' : 'open', mouth: 'smile', look: 14}}
           front={(j) => (
             <g transform={`translate(${j.arm1.hand[0]} ${j.arm1.hand[1]}) rotate(${j.arm1.ang - 180})`}>
               <rect x={-6} y={-4} width={12} height={34} rx={4} fill="#8B5A33" stroke={ink} strokeWidth={4} />

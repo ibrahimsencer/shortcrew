@@ -11,7 +11,7 @@ export const XFADE_S = 0.3;
 
 export const PALETTE = {
   paper: '#FBF6EC',
-  ink: '#1A1A1A',
+  ink: '#2A211D',
   gold: '#FFC83D',
   dough: '#FFF0D4',
   crust: '#E9A752',
@@ -60,7 +60,7 @@ export const SCENES: Record<SceneKey, {start: number; end: number; captions: Cap
   open: {
     start: 0,
     end: 4.5,
-    captions: [{text: 'Bunu nasıl icat etti?', at: 1.3, until: 3.0}],
+    captions: [{text: 'How did it all start?', at: 1.3, until: 3.0}],
     beats: {bite: 0.8, rewind: 3.0, flash: 4.2},
   },
   // 1 — kahvaltı: dede peynire bal sürer (✓), pencerede kedi esner (✗)
@@ -68,8 +68,8 @@ export const SCENES: Record<SceneKey, {start: number; end: number; captions: Cap
     start: 4.5,
     end: 9.5,
     captions: [
-      {text: 'SABAH · 08:00', at: 0.1, until: 1.9, kind: 'stamp'},
-      {text: 'Fark ettiği her şey\nbir parçaya dönüşüyor.', at: 2.2},
+      {text: 'MORNING · 8:00', at: 0.1, until: 1.9, kind: 'stamp'},
+      {text: 'Everything he notices\nbecomes a piece.', at: 2.2},
     ],
     beats: {honeySpread: [0.3, 1.5], notice1: 1.5, cat: 2.6, notice2: 3.0, standUp: 4.3},
   },
@@ -77,14 +77,14 @@ export const SCENES: Record<SceneKey, {start: number; end: number; captions: Cap
   street: {
     start: 9.5,
     end: 17.5,
-    captions: [{text: 'İşe yarar mı? Bilmiyor.\nAma topluyor.', at: 0.5, until: 3.4}],
+    captions: [{text: 'Useful? No idea.\nHe keeps it anyway.', at: 0.5, until: 3.4}],
     beats: {},
   },
   // 3 — park: yaban mersini (✓), top (✗), kelebek (✗), pizza bulutu (✓) + hızlı montaj
   park: {
     start: 17.5,
     end: 25.5,
-    captions: [{text: 'Akşam oldu.\nÇantada 14 parça.', at: 6.85}],
+    captions: [{text: 'Evening.\n14 pieces in the bag.', at: 6.85}],
     beats: {pick: [0.2, 1.9], ball: [2.0, 3.0], butterfly: [3.0, 4.0], lie: 4.0, cloudMorph: [4.4, 5.2], sunset: [5.3, 7.3]},
   },
   // 4 — gece: çantayı boşaltır, çoğu uymaz, sadece 4'ü birleşir, pizza gözünde canlanır
@@ -92,9 +92,9 @@ export const SCENES: Record<SceneKey, {start: number; end: number; captions: Cap
     start: 25.5,
     end: 39,
     captions: [
-      {text: 'Hepsi birbirine uyar mı?', at: 1.3, until: 4.6},
-      {text: 'Sadece gerekenler\nbirleşti.', at: 8.2, until: 10.6},
-      {text: 'Ve gözünde canlandı.', at: 10.9},
+      {text: 'Do they all fit?', at: 1.3, until: 4.6},
+      {text: 'Only the right ones\nclicked.', at: 8.2, until: 10.6},
+      {text: 'He could almost taste it.', at: 10.9},
     ],
     beats: {unzip: 0.2, dump: 0.7, tries: [1.8, 4.4], giveUp: 4.6, glow: 5.6, riser: [5.6, 7.7], click: 7.95, imagine: 9.0, jump: 12.0},
   },
@@ -122,15 +122,19 @@ export const SCENES: Record<SceneKey, {start: number; end: number; captions: Cap
 };
 export const DURATION_S = SCENES.end.end;
 
+// On-screen words that are not captions
+export const LABELS = {rewind: 'REWIND', pizzeria: 'PIZZA'};
+export const END_LINES = {a: 'Not everything fits.', b: 'The right pieces do.', ask: 'What did you notice today?'};
+
 // Mutfakta deftere yazılanlar (sahne içi saniye)
 export const NOTEBOOK = {
-  title: {text: 'YABAN MERSİNLİ PİZZA', at: 1.0},
+  title: {text: 'BLUEBERRY PIZZA', at: 1.0},
   lines: [
-    {text: '1. Hamur', at: 2.0, done: 4.0},
-    {text: '2. Peynir', at: 4.1, done: 5.9},
-    {text: '3. Yaban mersini', at: 6.0, done: 8.2},
-    {text: '4. Bir tutam bal', at: 8.3, done: 9.9},
-    {text: '5. Fırın: 12 dk', at: 10.0, done: 12.0},
+    {text: '1. Dough', at: 2.0, done: 4.0},
+    {text: '2. Cheese', at: 4.1, done: 5.9},
+    {text: '3. Blueberries', at: 6.0, done: 8.2},
+    {text: '4. A drizzle of honey', at: 8.3, done: 9.9},
+    {text: '5. Oven: 12 min', at: 10.0, done: 12.0},
   ],
 };
 
