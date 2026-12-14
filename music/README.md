@@ -19,3 +19,12 @@ chain in `clean.txt`. They are released with this repo under MIT: use them anywh
 **Why the cleaning chain exists.** A creator rejected early beds as "grating". Measured, those beds put 1.2–2.0 % of
 their energy in 5–12 kHz; after `clean.txt` they sit at 0.5–0.6 %. The quality check fails a video at 1.1 %.
 Add your own tracks to this folder or to `brands/<name>/`, then map moods to files in `brand.toml [music]`.
+
+## Composed beds (cinescore)
+
+Instead of a library bed, a script can ask for a score written for that video:
+`"music": "cinescore:<preset>"`. Presets: `grief_to_hope`, `nostalgia`, `tension_build`, `triumph`,
+`dizi_hicaz_dram`, `lofi_calm`. cinescore composes for the exact length (sections, a recurring motif, an ending
+that lands on the last frame), renders it with sampled orchestral instruments and masters it to -14 LUFS.
+Setup and the brief format: [cinescore/README.md](../cinescore/README.md). Set `python_music` in
+`shortcrew.local.toml` if its environment is not at `cinescore/.venv`.

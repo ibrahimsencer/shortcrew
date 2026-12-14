@@ -13,6 +13,9 @@ defterine yazılır; ekip bir sonraki videoda onu okur.
 - **Sizin zevkinize göre eleştirmen:** genel bir modelin beğenisine değil, sizin geçmiş kararlarınıza göre puanlar.
 - **Öğrenme:** zevk defteri → kurallar → eşikler; beğendikleriniz ile beğenmediklerinizi ayıran rapor.
 - **Maliyet sıfır:** yerel ses (Kokoro), yerel görsel (Z-Image-Turbo), yerel müzik kütüphanesi, başsız Chrome ile render.
+- **Bestelenmiş müzik:** `cinescore/` videonun tam süresine göre gerçek bir partisyon yazar ve gerçek orkestra
+  kayıtlarıyla (VSCO 2 CE) çalar. Sahnenin duygusuna göre iki üslup arasında seçer: sakin anlarda sade ve boşluklu,
+  gerilim ve dorukta dizi müziği dili. Senaryoda `"music": "cinescore:nostalgia"` yazmak yeter.
 - **Marka kiti:** logo dosyası, renkler, yazı tipleri, ses, müzik eşlemesi, kırmızı çizgiler.
 
 ## Hızlı başlangıç

@@ -1,0 +1,16 @@
+# lofi_calm: sakin lofi yatağı (Lofi Factory) / calm lofi-style bed
+description: Upright piano carries a gentle motif over plucked double bass, a soft string bed and harp; even and calm, no big peak. Real samples only (no drum kit is available).
+duration: 60
+emotion_arc:
+  - {at: 0,  feel: calm,      intensity: 0.3}
+  - {at: 40, feel: warmth,    intensity: 0.45}
+  - {at: 70, feel: nostalgia, intensity: 0.5}
+  - {at: 90, feel: calm,      intensity: 0.3}
+key: F major
+tempo: 76
+palette: [piano, contrabass_pizz, strings, harp]
+avoid: [drums, synth, vocals]
+ending: fade
+ai_layer: none
+seed: 2
+target: youtube

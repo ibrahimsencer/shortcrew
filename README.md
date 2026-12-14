@@ -57,6 +57,7 @@ shortcrew/         engine: config, brand kits, pipeline (voice, mix, render), pr
 formats/           one folder per format: scene.html (deterministic, seek(t)), format.md, example.json
 brands/curio/      a fictional example brand kit: brand.toml, logo.svg, rules.md
 music/             ten MIT beds generated locally, plus the cleaning chain
+cinescore/         the composer: writes a real score for the video's exact length and renders it with sampled instruments
 quality/rubrics/   how each of the five dimensions is scored, with the evidence behind it
 .claude/agents/    the crew
 docs/crew.md       who hands what to whom
@@ -72,11 +73,12 @@ projects/          your work (git-ignored)
 | Illustrations | Z-Image-Turbo via mflux (Apache-2.0) | Apple Silicon |
 | Timing and checks | faster-whisper, ffmpeg | anywhere |
 | Render | headless Chrome (Playwright), frame by frame | anywhere |
+| Composed music | [cinescore](cinescore/README.md): music theory → MIDI → VSCO 2 CE orchestra (CC0) via sfizz | anywhere |
 
 ## Status
 
 Stage 1 of the [roadmap](docs/roadmap.md): one format (`narrated-illustration`) end to end, the crew, the quality
-loop, designed voices. Next: chat-skit, screen-recording and character formats; music generation; audio aesthetics.
+loop, designed voices, composed music (`"music": "cinescore:<preset>"` in a script). Next: chat-skit, screen-recording and character formats; music generation; audio aesthetics.
 
 ## Responsible use
 
