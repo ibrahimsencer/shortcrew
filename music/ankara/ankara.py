@@ -1,9 +1,12 @@
-"""Ankara oyun havası: physically modelled bağlama, darbuka and whistle. Original tune, free to use.
+"""Ankara oyun havası: saz, darbuka and whistle. Original tune, free to use.
 
-Usage: python ankara.py out_dir [--bpm 116] [--stems]     (needs numpy, scipy, ffmpeg)
+Usage: python ankara.py out_dir --vcsl PATH [--bpm 116] [--stems]     (needs numpy, scipy, ffmpeg)
+Recordings: VCSL by Versilian Studios, CC0 (github.com/sgossner/VCSL). Darbuka, bass drum, claps, woodblock and
+tambourine are real; the saz is a real strumstick (long neck, steel strings) bent to bağlama frets, with a thin
+modelled string on top for the plectrum's edge. The whistle and the bass are modelled.
 Notation: one token per 16th. A..G = scale degree, ' = octave up, "," = octave down, - = hold, . = rest.
 """
-import argparse, subprocess
+import argparse, re, subprocess
 from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
@@ -47,49 +50,80 @@ def string(f, dur, vel, t60=2.2, bright=0.5, pick=0.13, hammer=False):
     return y * vel * (0.55 if hammer else 1)
 
 
-def saz_note(st, dur, vel, hammer=False, slide=0.0):
+class Bank:
+    """VCSL recordings, trimmed to their attack and peak-normalised."""
+    def __init__(self, root):
+        self.root = Path(root); self.turn = 0
+        g = lambda pat: [self.load(p) for p in sorted(self.root.glob(pat))]
+        drums = "Membranophones/Struck Membranophones/"; idio = "Idiophones/Struck Idiophones/"
+        self.hits = {"dum": g(drums + "Darbuka/Darbuka_1_hit_vl2*"), "tek": g(drums + "Darbuka/Darbuka_2_hit_vl2*"),
+                     "tek_soft": g(drums + "Darbuka/Darbuka_2_hit_vl1*"), "ka": g(drums + "Darbuka/Darbuka_3_hit_vl2*"),
+                     "davul": g(drums + "Bass Drum 1/*v5*"), "clap": g(idio + "Claps/Clap_rr*"),
+                     "kasik": g(idio + "Woodblock/wood_click2*"), "zil": g(idio + "Tambourine 1/Tamb1_Hit_v2*")}
+        name = dict(zip(["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], range(12)))
+        self.saz = {2: {}, 3: {}}
+        for p in sorted(self.root.glob("Chordophones/Composite Chordophones/Strumstick/**/*_vl[23]_*.wav")):
+            m = re.search(r"Str(\d)_Main_([A-G]#?)(\d)_vl(\d)", p.name); midi = name[m[2]] + 12 * (int(m[3]) + 2)
+            y = self.load(p, 1.6); f = self.tune(y, 440 * 2 ** ((midi - 69) / 12))
+            self.saz[int(m[4])].setdefault(midi, (f, y / np.sqrt((y[:6000] ** 2).mean())))
+        assert all(self.hits.values()) and all(self.saz.values()), f"VCSL recordings missing under {root}"
+
+    @staticmethod
+    def load(p, dur=1.2):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        y = np.frombuffer(raw, np.float32).astype(float); i = max(0, int(np.argmax(np.abs(y) > .08 * np.abs(y).max())) - 40)
+        y = y[i:i + int(dur * SR)].copy(); y[-400:] *= np.linspace(1, 0, 400); y[:30] *= np.linspace(0, 1, 30)
+        return y / np.abs(y).max()
+
+    @staticmethod
+    def tune(y, f):
+        """Measured fundamental: median over the harmonics that stand out near their expected place."""
+        F = np.abs(np.fft.rfft(y[2000:46000] * np.hanning(len(y[2000:46000])), 1 << 19)); fr = np.fft.rfftfreq(1 << 19, 1 / SR); est = []
+        for h in range(1, 5):
+            m = (fr > f * h * .965) & (fr < f * h * 1.035); k = F[m].argmax()
+            if F[m][k] > .08 * F.max(): est.append(fr[m][k] / h)
+        return float(np.median(est))
+
+    def hit(self, kind, speed=1.0):
+        self.turn += 1; y = self.hits[kind][self.turn % len(self.hits[kind])]
+        speed *= 1 + rng.normal(0, .006)
+        return np.interp(np.arange(0, len(y) - 1, speed), np.arange(len(y)), y)
+
+    def pluck(self, f, dur, vel, skip=0, off=0):
+        """Nearest recorded fret resampled to f; `off` picks the next fret over, so doubled strings differ."""
+        lay = self.saz[3 if vel > .62 else 2]; ks = sorted(lay, key=lambda k: abs(np.log2(lay[k][0] / f)))
+        fs, y = lay[ks[off]]; pos = np.arange(int(dur * SR)) * f / fs + skip * SR
+        out = np.interp(pos, np.arange(len(y)), y, right=0)
+        return out
+
+
+BANK = None
+
+
+def saz_note(st, dur, vel, hammer=False):
     """One course: two unison strings a few cents apart plus the octave string underneath."""
-    f = KARAR * 2 ** (st / 12)
-    ring = dur + 0.05
-    y = string(f * 2 ** (2.2 / 1200), ring, vel, 1.7, 0.72, hammer=hammer)
-    y += 0.85 * string(f * 2 ** (-2.6 / 1200), ring, vel, 1.4, 0.66, 0.16, hammer)
-    y += 0.42 * string(f / 2, ring, vel, 1.6, 0.5, 0.2, hammer)
+    f = KARAR * 2 ** (st / 12); ring = dur + .05; sk = .012 if hammer else 0
+    y = BANK.pluck(f * 2 ** (2 / 1200), ring, vel, sk) + .7 * BANK.pluck(f * 2 ** (-3 / 1200), ring, vel, sk + .001, 1)
+    if f / 2 > 135: y += .4 * BANK.pluck(f / 2, ring, vel, sk)
+    edge = string(f, ring, 1, 1.5, .75, hammer=hammer); y += 1.1 * filt(edge, "high", 1500)[:len(y)]
     if not hammer:                                 # tezene click on the strings and the wooden top
-        k = int(0.011 * SR)
-        y[:k] += 0.16 * vel * filt(rng.normal(size=k), "high", 2300) * np.exp(-np.arange(k) / (0.0022 * SR))
-    r = int(0.045 * SR); y[-r:] *= np.linspace(1, 0, r) ** 2
-    y[:20] *= np.linspace(0, 1, 20)
-    return y
+        k = int(.011 * SR); y[:k] += .8 * filt(rng.normal(size=k), "high", 2300) * np.exp(-np.arange(k) / (.002 * SR))
+    r = int(.045 * SR); y[-r:] *= np.linspace(1, 0, r) ** 2; n = 90 if hammer else 25; y[:n] *= np.linspace(0, 1, n)
+    return y * vel * (.75 if hammer else 1)
 
 
-def drum(modes, noise, dur, drop=0.0):
-    t = np.arange(int(SR * dur)) / SR
-    y = np.zeros_like(t)
-    for f, a, dec in modes:
-        f *= 1 + rng.normal(0, 0.006)
-        ph = 2 * np.pi * f * (t + drop * 0.018 * (1 - np.exp(-t / 0.018)))
-        y += a * rng.uniform(0.85, 1.15) * np.sin(ph) * np.exp(-t / dec)
-    lo, hi, a, dec = noise
-    y += a * filt(rng.normal(size=len(t)), "band", [lo, hi]) * np.exp(-t / dec)
-    y[:12] *= np.linspace(0, 1, 12); y[-200:] *= np.linspace(1, 0, 200)
-    return y
+def fade(y, k=2500):
+    y[-k:] *= np.linspace(1, 0, k); return y
 
 
-def dum(): return drum([(88, .85, .15), (172, .55, .10), (246, .34, .07), (395, .12, .035)], (300, 2500, .35, .006), .55, .55)
-def tek(): return drum([(392, .42, .055), (623, .40, .05), (905, .34, .045), (1240, .28, .035), (1850, .2, .025), (2700, .12, .018)], (1800, 9000, .75, .010), .3, .05)
-def ka(): return drum([(405, .3, .035), (650, .26, .03), (960, .2, .025), (1400, .14, .02)], (1500, 7000, .5, .007), .2, .05)
-def slap(): return drum([(310, .5, .03), (560, .4, .025), (1100, .3, .015)], (900, 8000, 1.5, .016), .25, .1)
-def davul(): return drum([(54, 1.0, .20), (108, .35, .08)], (150, 1500, .25, .008), .6, .9)
-def kasik(): return drum([(1950, .5, .012), (2860, .45, .010), (4100, .25, .007)], (2500, 9000, .35, .004), .09)
-def zil(): return drum([(5300, .2, .05), (7100, .2, .06), (8900, .16, .05)], (6000, 14000, .55, .04), .2)
-
-
-def clap():
-    y = np.zeros(int(.25 * SR))
-    for _ in range(5):
-        o = int(rng.uniform(0, .022) * SR); s = drum([], (900 + rng.uniform(-200, 300), 4200, 1, .014), .15)
-        y[o:o + len(s)] += s * rng.uniform(.4, .8)
-    return y
+def dum(): return BANK.hit("dum", .94)
+def tek(): return BANK.hit("tek", 1.04)
+def ka(): return BANK.hit("ka", 1.1)
+def slap(): return BANK.hit("tek", 1.22)
+def davul(): return BANK.hit("davul")
+def kasik(): return BANK.hit("kasik", rng.choice([1.0, 1.07]))
+def zil(): return BANK.hit("zil", 1.1)
+def clap(): return BANK.hit("clap")
 
 
 # ---------- score ----------
@@ -203,12 +237,12 @@ def render(bpm):
                 else: put("saz", saz_note(st, dur, v), t)
                 if busy and s % 4 in (0, 3):                       # open strings brushed with the tune
                     for o, d in enumerate((-12, -5, 0) if s % 8 == 0 else (-5, 0)):
-                        put("dem", string(KARAR * 2 ** (d / 12), .34, .5 * v, .8, .55), t + .004 * o)
+                        put("dem", v * fade(BANK.pluck(KARAR * 2 ** (d / 12), .34, .5)), t + .004 * o)
         if name.startswith("giris"):                              # açış: rolling tremolo on the open strings
             tot = nb * 16; sub = tot * 2
             for r in range(sub):
                 v = (.25 + .3 * r / sub) if name == "giris" else .55 + .4 * r / sub
-                for o, d in enumerate((-12, -5, 0)): put("dem", string(KARAR * 2 ** (d / 12), .3, v, .9, .6), t0 + r * step / 2 + .003 * o + J(.002), .9)
+                for o, d in enumerate((-12, -5, 0)): put("dem", v * fade(BANK.pluck(KARAR * 2 ** (d / 12), .3, .5)), t0 + r * step / 2 + .003 * o + J(.002), .9)
         if w:
             ph = notes(bars(w)); ln = min(n - int(t0 * SR), int((nb * 16 * step + .1) * SR))
             put("islik", whistle(ph, step, ln), t0, .6 if gr == "party" else 1)
@@ -236,15 +270,15 @@ def render(bpm):
 
 
 MIX = {  # target active RMS in dB, pan, reverb send, delay send
-    "saz": (-17.5, -.08, .16, .14), "dem": (-26, .3, .2, 0), "darbuka": (-15.5, .06, .12, 0), "davul": (-22, 0, .04, 0),
-    "kasik": (-32, -.45, .15, 0), "zil": (-36, .5, .1, 0), "alkis": (-30, .25, .3, 0), "bas": (-21.5, 0, 0, 0), "islik": (-20.5, .1, .34, .16)}
+    "saz": (-17.5, -.08, .16, .14), "dem": (-26, .3, .2, 0), "darbuka": (-15.5, .06, .12, 0), "davul": (-15.5, 0, .04, 0),
+    "kasik": (-29, -.45, .15, 0), "zil": (-32, .5, .1, 0), "alkis": (-27, .25, .3, 0), "bas": (-20.5, 0, 0, 0), "islik": (-20.5, .1, .34, .16)}
 
 
 def mix(tr, bpm):
     # electro-bağlama: body and pick-up colour, then gentle drive
-    s = tr["saz"]; s = filt(s, "high", 130); s = s + .6 * filt(s, "band", [330, 620], 1) + .7 * filt(s, "band", [170, 290], 1) + .5 * filt(s, "band", [2100, 3900], 1)
+    s = tr["saz"]; s = filt(s, "high", 130); s = s + .6 * filt(s, "band", [330, 620], 1) + 2.2 * filt(s, "band", [2000, 5200], 1) + 1.2 * filt(s, "high", 5200, 1)
     s /= np.sqrt((s[s != 0] ** 2).mean()); tr["saz"] = filt(np.tanh(.75 * s), "low", 9500, 1)
-    d = tr["darbuka"]; tr["darbuka"] = np.tanh(1.6 * d) / 1.6
+    d = tr["darbuka"]; tr["darbuka"] = np.tanh(1.3 * (d + 2.4 * filt(d, "band", [2200, 9000], 1) - .25 * filt(d, "band", [120, 170], 1)))
     out = {}
     for k, x in tr.items():
         db, pan, rv, dl = MIX[k]; c = np.cumsum(x ** 2)[::441]; win = (c[10:] - c[:-10]) / 4410
@@ -263,8 +297,9 @@ def write(path, y):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--bpm", type=float, default=116); ap.add_argument("--stems", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--vcsl", required=True, help="folder of the VCSL checkout"); ap.add_argument("--bpm", type=float, default=116); ap.add_argument("--stems", action="store_true")
     a = ap.parse_args(); o = Path(a.out); o.mkdir(parents=True, exist_ok=True)
+    BANK = Bank(a.vcsl)
     st = mix(render(a.bpm), a.bpm); m = sum(st.values())
     write(o / "ham.wav", m)
     if a.stems:
