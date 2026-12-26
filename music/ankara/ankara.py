@@ -21,8 +21,8 @@ DEG = dict(A=0, B=2, C=3, D=5, E=7, F=8, G=10)
 
 
 def warp(t):
-    """Live tempo: the band breathes about 2 % around the beat instead of sitting on a grid."""
-    return t + .045 * np.sin(2 * np.pi * t / 19) + .012 * np.sin(2 * np.pi * t / 7.3 + 1)
+    """Live tempo. Eight real Fidayda recordings repeat far more exactly than our first try, so the drift is tiny."""
+    return t + .010 * np.sin(2 * np.pi * t / 19) + .004 * np.sin(2 * np.pi * t / 7.3 + 1)
 
 
 def semis(tok):
@@ -162,11 +162,13 @@ def reverb(x, t60, seed, pre=.012, hf=5200):
     return np.array(out)
 
 
-def render(bpm):
+def render(bpm, sections=None, nbars=None, up=None, drones=(-5, 0)):
+    """sections as in SECTIONS; the saz part may also be a list of (start16, len16, semitone, grace or None)."""
+    sections, nbars = sections or SECTIONS, nbars or NBARS
     step = 60 / bpm / 4
     plan = []; pos = 0
-    for name, saz, gr, roots, inten in SECTIONS:
-        nb = NBARS.get(name, 4); plan.append((pos, nb, name, saz, gr, roots, inten)); pos += nb
+    for name, saz, gr, roots, inten in sections:
+        nb = nbars.get(name, 4); plan.append((pos, nb, name, saz, gr, roots, inten)); pos += nb
     n = int((pos * 16 * step + 2.5) * SR)
     tr = {k: np.zeros(n) for k in ("darbuka", "davul", "kasik", "zil", "alkis")}
     lead, drone, low, bass = [], [], [], []                # strokes per pair of strings
@@ -176,16 +178,18 @@ def render(bpm):
 
     swing = lambda k: step * (k + (.10 if k % 1 == 0 and k % 2 else 0))
     for start, nb, name, saz, gr, roots, inten in plan:
-        t0 = start * 16 * step; J = lambda s=.005: rng.normal(0, s)
+        t0 = start * 16 * step; J = lambda s=.003: rng.normal(0, s)
         if saz:
-            score = bars(saz) * (4 if name == "solo" else 1); up = {0: 2, 2: 3, 3: 5, 5: 7, 7: 10, 8: 10, 10: 12}
-            for s, l, tok in notes(score):
-                t = t0 + swing(s) + J(.004); st = semis(tok); free = name in ("acis", "son") and l >= 4
+            own = isinstance(saz, str); up = up or {0: 2, 2: 3, 3: 5, 5: 7, 7: 10, 8: 10, 10: 12}
+            score = [(s, l, semis(tok), None) for s, l, tok in notes(bars(saz) * (4 if name == "solo" else 1))] if own else saz
+            for s, l, st, grace in score:
+                t = t0 + swing(s) + J(.0025); free = name in ("acis", "son") and l >= 4
                 v = inten * (1 if s % 4 == 0 else .72 if s % 2 == 0 else .6) * rng.uniform(.9, 1.08)
-                lead.append((t, st, v, "u" if s % 2 else "p", 2 if l >= 2 and rng.random() < .3 else 0)); low.append((t, st, v, "p", 0))
-                if l >= 2 and not free and rng.random() < .35:       # çarpma: flick to the next fret and back
+                lead.append((t, st, v, "p" if s % 2 == 0 or s % 1 else "u", 2 if l >= 2 and rng.random() < .3 else 0)); low.append((t, st, v, "p", 0))
+                if grace is not None: lead.append((t - .045, grace, v * .8, "p", 0))       # written grace note
+                elif l >= 2 and not free and rng.random() < .35:       # çarpma: flick to the next fret and back
                     d = up[st % 12] - st % 12; lead += [(t + .055, st + d, v * .8, "h", 0), (t + .105, st, v * .85, "h", 0)]
-                for r in range(1, l):                               # tarama: the plectrum keeps going on held notes
+                for r in range(1, int(l)):                               # tarama: the plectrum keeps going on held notes
                     if free and r < 2: continue
                     g = v * (.5 + .4 * r / l if free else .62) * rng.uniform(.85, 1.12); tt = t0 + swing(s + r) + J(.003)
                     lead.append((tt, st, g, "u" if (s + r) % 2 else "p", 0))
@@ -193,19 +197,19 @@ def render(bpm):
                     if r % 2 == 0: low.append((tt, st, g, "p", 0))
                 if l == 1 and s % 2 and rng.random() < .12: lead.append((t + step / 2, st, v * .7, "u", 0))
                 if s % 4 == 0 or l >= 2:                            # the down-stroke brushes the open strings on its way
-                    for o, d in enumerate((-5, 0)): drone.append((o, t - .009 + .005 * o, d, v * rng.uniform(.7, 1), "p", 0))
+                    for o, d in enumerate(drones): drone.append((o, t - .009 + .005 * o, d, v * rng.uniform(.7, 1), "p", 0))
         hits = {"D": (dum, 1.0), "T": (tek, .75), "k": (ka, .34), "S": (slap, .85)}
         if gr != "none":
             for b in range(nb):
-                pat = GROOVE[gr][b % len(GROOVE[gr])] if gr in ("acis", "end", "solo") else GROOVE[gr][rng.integers(len(GROOVE[gr]))]
-                roll = {"solo": SOLO_ROLL[b % len(SOLO_ROLL)], "acis": 8 if b == nb - 1 else 16, "end": 16}.get(gr, 12 if b == nb - 1 else 14 if rng.random() < .4 else 16)
+                pat = GROOVE[gr][b % len(GROOVE[gr])] if gr in ("acis", "end", "solo") else GROOVE[gr][b % 2 if b % 4 != 3 else rng.integers(len(GROOVE[gr]))]
+                roll = {"solo": SOLO_ROLL[b % len(SOLO_ROLL)], "acis": 8 if b == nb - 1 else 16, "end": 16}.get(gr, 12 if b == nb - 1 else 14 if b % 4 == 3 else 16)
                 for k, c in enumerate(pat):
                     t = t0 + b * 16 * step + swing(k)
                     if k >= roll:                                   # 32nd finger roll swelling into the next bar
                         x = (k - roll) / (16 - roll)
                         for h in (0, .5): put("darbuka", (tek if (k + h * 2) % 2 == 0 else ka)(), t + h * step + J(.002), (.35 + .55 * x) * rng.uniform(.85, 1.1))
                         c = "."
-                    elif gr != "acis" and c in ".k" and rng.random() < (.6 if gr == "solo" else .38): put("darbuka", ka(), t + step / 2 + J(.002), .24 * rng.uniform(.7, 1.3))
+                    elif gr != "acis" and c in ".k" and rng.random() < (.6 if gr == "solo" else .2): put("darbuka", ka(), t + step / 2 + J(.002), .24 * rng.uniform(.7, 1.3))
                     if c in hits:
                         fn, g = hits[c]; g *= (.65 + .35 * inten) * rng.uniform(.86, 1.08) * (1.12 if k % 8 == 0 else 1)
                         put("darbuka", fn(), t + J(.0022), g)
@@ -214,10 +218,10 @@ def render(bpm):
                     if gr in ("light", "full", "party", "stop", "solo", "end") and (KASIK[k] == "x" or rng.random() < .25) and rng.random() > .06: put("kasik", kasik(), t + J(), .7 if k % 4 == 0 else .42)
                     if gr in ("party", "solo") and k % 4 == 2: put("alkis", clap(), t + J(.004), .8)
         if roots:
-            for h, r in enumerate(R[roots].split()):
-                for k, g in ((0, 1), (3, .5), (4, .9), (6, .7)): bass.append((t0 + (h * 8 + k) * step, semis(r), g * inten, "p", 0))
+            for h, r in enumerate(R[roots].split() if isinstance(roots, str) else roots):
+                for k, g in ((0, 1), (3, .5), (4, .9), (6, .7)): bass.append((t0 + (h * 8 + k) * step, semis(r) if isinstance(r, str) else r, g * inten, "p", 0))
     tr["saz"] = course(lead, "klasik", n); tr["divan"] = course(low, "bozlak", n, -1, .006); tr["bas"] = filt(course(bass, "bozlak", n, -1), "low", 420)
-    tr["dem"] = sum(course([d[1:] for d in drone if d[0] == o], "klasik", n) for o in (0, 1))
+    tr["dem"] = sum(course([d[1:] for d in drone if d[0] == o], "klasik", n) for o in range(len(drones)))
     return tr
 
 
@@ -244,19 +248,28 @@ def mix(tr, bpm):
     return out
 
 
+# Towards the median spectrum of eight commercial Fidayda previews by bağlama players (Dec 2026): less boom, more string.
+TONE = "equalizer=f=175:t=o:w=1:g=-4.5,equalizer=f=900:t=o:w=1.1:g=4.5,equalizer=f=2800:t=o:w=1:g=3.5,treble=g=3:f=7500"
+
+
 def write(path, y):
     wavfile.write(path, SR, y.T.astype(np.float32))
+
+
+def finish(tracks, bpm, o, name, stems=False):
+    """Mix, master, write name.mp3 (and one file per instrument)."""
+    st = mix(tracks, bpm); m = sum(st.values())
+    write(o / "ham.wav", m)
+    if stems:
+        for k, v in st.items(): write(o / f"kanal_{k}.wav", v)
+    gain = -13.5 - 20 * np.log10(np.sqrt((m ** 2).mean()))
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", o / "ham.wav", "-af",
+        f"{TONE},volume={gain:.2f}dB,acompressor=threshold=-15dB:ratio=1.8:attack=25:release=180,alimiter=limit=0.85:attack=4:release=60:level=false",
+        "-ar", "44100", "-b:a", "256k", o / f"{name}.mp3"], check=True)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--vcsl", required=True, help="folder of the VCSL checkout"); ap.add_argument("--turenst", required=True, help="folder of the Turenst Sampler checkout"); ap.add_argument("--bpm", type=float, default=89); ap.add_argument("--stems", action="store_true")
     a = ap.parse_args(); o = Path(a.out); o.mkdir(parents=True, exist_ok=True)
     BANK = Bank(a.vcsl, a.turenst)
-    st = mix(render(a.bpm), a.bpm); m = sum(st.values())
-    write(o / "ham.wav", m)
-    if a.stems:
-        for k, v in st.items(): write(o / f"kanal_{k}.wav", v)
-    gain = -13.5 - 20 * np.log10(np.sqrt((m ** 2).mean()))
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", o / "ham.wav", "-af",
-        f"volume={gain:.2f}dB,acompressor=threshold=-15dB:ratio=1.8:attack=25:release=180,alimiter=limit=0.85:attack=4:release=60:level=false",
-        "-ar", "44100", "-b:a", "256k", o / "ankara_havasi.mp3"], check=True)
+    finish(render(a.bpm), a.bpm, o, "ankara_havasi", a.stems)
