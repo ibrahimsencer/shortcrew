@@ -5,6 +5,8 @@ Recordings: VCSL by Versilian Studios, CC0 (github.com/sgossner/VCSL). Darbuka, 
 tambourine are real; the elektro saz is a modelled steel string through a pick-up, drive and phaser, with a real
 strumstick (long neck, steel strings) under it. The whistle and the bass are modelled.
 Rhythm: straight 2/4, DÜM-tek DÜM-tek. Never maksum (D T . T D . T .): that is what made the first versions sound Arabic.
+Measured on ten previews of the reference artists (Dec 2026): 74-96 BPM, 8-17 strokes a second, little exact repetition.
+So held notes are kept rolling with the plectrum, the drum is ornamented at random and the tempo breathes.
 Notation: one token per 16th. A..G = scale degree, ' = octave up, "," = octave down, - = hold, . = rest.
 """
 import argparse, re, subprocess
@@ -15,9 +17,14 @@ from scipy.signal import butter, fftconvolve, lfilter, sosfilt
 
 SR = 44100
 rng = np.random.default_rng(7)
-KARAR = 220.0  # bağlama karar (la)
-# Tempered minor, the way a pavyon keyboard and elektro saz play it: no quarter tones, no augmented seconds.
-DEG = dict(A=0, B=2, C=3, D=5, E=7, F=8, G=10)
+KARAR = 233.08  # karar si bemol, where Ankaralı Namık's recordings sit
+# Minor with the bağlama's slightly low second and sixth, as measured on Sincanlı Mustafa and Emrah Tezcan previews.
+DEG = dict(A=0, B=1.75, C=3, D=5, E=7, F=8.1, G=10)
+
+
+def warp(t):
+    """Live tempo: the band breathes about 2 % around the beat instead of sitting on a grid."""
+    return t + .045 * np.sin(2 * np.pi * t / 19) + .012 * np.sin(2 * np.pi * t / 7.3 + 1)
 
 
 def semis(tok):
@@ -164,21 +171,21 @@ R = dict(A="A G A A A G A A", B="A A G G A F E A", C="A A G A A A E A", W="A G G
 
 bars = lambda s: [b.split() for b in s.replace("\n", "|").split("|")]
 SECTIONS = [  # name, saz, whistle, groove, bass roots per half bar, intensity
-    ("giris", None, None, "roll", None, .8), ("A", A, None, "light", "A", .85), ("A", A, None, "full", "A", 1),
-    ("B", B, None, "full", "B", 1), ("W", FILL, W1, "light", "W", .8), ("W", FILL, W2, "full", "W", .9),
-    ("C", C, None, "stop", "C", 1), ("A", A, None, "full", "A", 1), ("B", B, None, "full", "B", 1),
-    ("solo", None, None, "solo", None, 1),
-    ("W", FILL, W1, "full", "W", .9), ("W", FILL, W2, "party", "W", 1), ("C", C, None, "stop", "C", 1),
-    ("B", B, B, "party", "B", 1), ("B", B, B, "party", "B", 1), ("son", END, None, "end", None, 1)]
-NBARS = {"giris": 1, "son": 2, "solo": 2}
+    ("giris", None, None, "roll", None, .8), ("A", A, None, "full", "A", .95), ("B", B, None, "full", "B", 1),
+    ("W", FILL, W1, "full", "W", .85), ("solo", None, None, "solo", None, 1), ("C", C, None, "stop", "C", 1),
+    ("A", A, None, "full", "A", 1), ("W", FILL, W1, "full", "W", .9), ("W", FILL, W2, "party", "W", 1),
+    ("B", B, None, "party", "B", 1), ("C", C, None, "stop", "C", 1), ("B", B, B, "party", "B", 1), ("son", END, None, "end", None, 1)]
+NBARS = {"giris": 1, "son": 2, "solo": 8}
 
 # Two 2/4 bars per string. D=düm T=tek k=ka(ghost) S=slap
 GROOVE = {"light": ["D.TkD.TkD.TkD.Tk", "D.TkD.TkD.TkDkTT"],
           "full": ["D.TkDkTkD.TkDkTk", "D.TkDkTkD.TkDDT.", "DkTkD.TkDkTkD.Tk", "D.TkDkTkDkTTDTTT"],
           "stop": ["D..D..D.D.D.S.kk", "D.TkDkTkDkTkD.TT"],
-          "solo": ["DkTTDkTTDTTkDTTk", "DTkTDTkTTTTTSSS."],
+          "solo": ["D.TkD.TkD.TkD.Tk", "DkTTDkTTDkTTSkTT", "D.STkTD.STkTDDS.", "TTDTTDTTDTTDTTSS",
+                   "D...S...D.D.S...", "DTkDTkDTkDTkDTkT", "DDTkSSTkDDTkSSTk", "TkTkTkTkSSSSDDS."],
           "roll": ["D...D...TTTTTTTT"], "end": ["D.TkDkTkD.TkDkTT", "D...S...D......."]}
 GROOVE["party"] = GROOVE["full"]
+SOLO_ROLL = [16, 12, 16, 8, 4, 16, 12, 8]            # where each solo bar turns into a roll
 KASIK = "x.xxx.xxx.xxx.xx"                           # the spoons play the plectrum's rhythm: tın-tırı tın-tırı
 
 def notes(bar_list):
@@ -191,11 +198,11 @@ def notes(bar_list):
     return [n for n in out if n[2]]
 
 
-def whistle(phrase, step, n):
+def whistle(phrase, step, n, t0=0.0):
     """Continuous sine with glides, late vibrato, breath noise and tongued attacks."""
     f = np.zeros(n); amp = np.zeros(n); t = np.arange(n) / SR; end_prev = -1; last = None
     for s, l, tok in phrase:
-        i, j = int(s * step * SR), min(n, int((s + l) * step * SR))
+        i, j = (min(n, max(0, int((warp(t0 + q * step) - warp(t0)) * SR))) for q in (s, s + l))
         st = semis(tok); hz = 2 * KARAR * 2 * 2 ** (st / 12); loc = np.arange(j - i) / SR
         frm = hz * 2 ** (-1.4 / 12) if (last is None or s != end_prev) else last
         g = hz * (frm / hz) ** np.exp(-loc / (.020 if l > 2 else .010))
@@ -236,11 +243,11 @@ def render(bpm):
     tr = {k: np.zeros(n) for k in ("saz", "saz2", "dem", "darbuka", "davul", "kasik", "zil", "alkis", "bas", "islik")}
 
     def put(track, y, t, g=1.0):
-        i = max(0, int(t * SR)); y = y[:max(0, n - i)]; tr[track][i:i + len(y)] += y * g
+        i = max(0, int(warp(t) * SR)); y = y[:max(0, n - i)]; tr[track][i:i + len(y)] += y * g
 
     swing = lambda k: step * (k + (.10 if k % 2 else 0))
     for start, nb, name, saz, w, gr, roots, inten in plan:
-        t0 = start * 16 * step; J = lambda s=.003: rng.normal(0, s)
+        t0 = start * 16 * step; J = lambda s=.005: rng.normal(0, s)
         if saz:
             ns = notes(bars(saz)); busy = name != "W"
             for q, (s, l, tok) in enumerate(ns):
@@ -249,8 +256,17 @@ def render(bpm):
                 nxt = ns[q + 1][2] if q + 1 < len(ns) else None
                 if l >= 2 and busy and rng.random() < .3:          # grace note hammered into the main one
                     up = {"A": 2, "B": 3, "C": 5, "D": 7, "E": 8, "F": 10, "G": 12}[tok[0]] - DEG[tok[0]] + st
-                    put("saz", saz_note(up, .045, v * .8), t); put("saz", saz_note(st, dur - .04, v, True), t + .042, 1.35)
-                else: put("saz", saz_note(st, dur, v, slide=2 if l >= 2 and rng.random() < .45 else 0), t)
+                    put("saz", saz_note(up, .045, v * .8), t); put("saz", saz_note(st, step - .04, v, True), t + .042, 1.35)
+                    for r in range(1, l): put("saz", saz_note(st, step, v * rng.uniform(.55, .75)), t + r * step)
+                elif busy or l > 1:                                 # tarama: the plectrum never stops on a held note
+                    put("saz", saz_note(st, step, v, slide=2 if l >= 2 and rng.random() < .4 else 0), t)
+                    for r in range(1, l):
+                        g = v * (.62 + .1 * (r % 2 == 0)) * rng.uniform(.85, 1.1)
+                        if l >= 3 and rng.random() < .55:              # çırpma: two 32nds
+                            put("saz", saz_note(st, step / 2, g), t + r * step); put("saz", saz_note(st, step / 2, g * .8), t + (r + .5) * step)
+                        else: put("saz", saz_note(st, step, g), t + r * step)
+                    if l == 1 and rng.random() < .14: put("saz", saz_note(st, step / 2, v * .75, True), t + step / 2)
+                else: put("saz", saz_note(st, dur, v), t)
                 if busy: put("saz2", saz_note(st, dur * .9, v), t + rng.uniform(.004, .016))   # a second player, slightly late
                 if busy and s % 4 in (0, 3):                       # open strings brushed with the tune
                     for o, d in enumerate((-12, -5, 0) if s % 8 == 0 else (-5, 0)):
@@ -262,20 +278,25 @@ def render(bpm):
                 for o, d in enumerate((-12, -5, 0)): put("dem", v * fade(BANK.pluck(KARAR * 2 ** (d / 12), .3, .5)), t0 + r * step / 2 + .003 * o + J(.002), .9)
         if w:
             ph = notes(bars(w)); ln = min(n - int(t0 * SR), int((nb * 16 * step + .1) * SR))
-            put("islik", whistle(ph, step, ln), t0, .6 if gr == "party" else 1)
+            put("islik", whistle(ph, step, ln, t0), t0, .6 if gr == "party" else 1)
         hits = {"D": (dum, 1.0), "T": (tek, .75), "k": (ka, .34), "S": (slap, .85)}
         if gr != "none":
             for b in range(nb):
-                pat = GROOVE[gr][b % len(GROOVE[gr])]
+                pat = GROOVE[gr][b % len(GROOVE[gr])] if gr in ("roll", "end", "solo") else GROOVE[gr][rng.integers(len(GROOVE[gr]))]
+                roll = {"solo": SOLO_ROLL[b % len(SOLO_ROLL)], "roll": 8, "end": 16}.get(gr, 12 if b == nb - 1 else 14 if rng.random() < .4 else 16)
                 for k, c in enumerate(pat):
                     t = t0 + b * 16 * step + swing(k)
+                    if k >= roll:                                   # 32nd finger roll swelling into the next bar
+                        x = (k - roll) / (16 - roll)
+                        for h in (0, .5): put("darbuka", (tek if (k + h * 2) % 2 == 0 else ka)(), t + h * step + J(.002), (.35 + .55 * x) * rng.uniform(.85, 1.1))
+                        c = "."
+                    elif c in ".k" and rng.random() < (.6 if gr == "solo" else .38): put("darbuka", ka(), t + step / 2 + J(.002), .24 * rng.uniform(.7, 1.3))
                     if c in hits:
                         fn, g = hits[c]; g *= (.65 + .35 * inten) * rng.uniform(.86, 1.08) * (1.12 if k % 8 == 0 else 1)
-                        if gr in ("roll",) and k >= 8: g *= .5 + .07 * (k - 8)
                         put("darbuka", fn(), t + J(.0022), g)
                     if gr in ("full", "party", "solo") and k % 4 == 0: put("davul", dry(davul(), 90), t, .8 if k % 8 == 0 else .6)
                     if gr in ("full", "party") and k % 2 == 0: put("zil", zil(), t + J(), .5 if k % 4 == 2 else .22)
-                    if gr in ("light", "full", "party", "stop", "solo", "end") and KASIK[k] == "x": put("kasik", kasik(), t + J(), .7 if k % 4 == 0 else .42)
+                    if gr in ("light", "full", "party", "stop", "solo", "end") and (KASIK[k] == "x" or rng.random() < .25) and rng.random() > .06: put("kasik", kasik(), t + J(), .7 if k % 4 == 0 else .42)
                     if gr in ("party", "solo") and k % 4 == 2: put("alkis", clap(), t + J(.004), .8)
         if roots:
             for h, r in enumerate(R[roots].split()):
@@ -287,13 +308,13 @@ def render(bpm):
 
 
 MIX = {  # target active RMS in dB, pan, reverb send, delay send
-    "saz": (-15.5, 0, .10, .10), "saz2": (-23, .55, .12, 0), "dem": (-28, -.5, .15, 0), "darbuka": (-16, -.05, .06, 0), "davul": (-16, 0, .03, 0),
-    "kasik": (-23, -.4, .08, 0), "zil": (-31, .5, .08, 0), "alkis": (-24, .25, .2, 0), "bas": (-18, 0, 0, 0), "islik": (-19, .1, .25, .14)}
+    "saz": (-15.5, 0, .10, .10), "saz2": (-23, .55, .12, 0), "dem": (-25, -.5, .15, 0), "darbuka": (-16, -.05, .06, 0), "davul": (-16, 0, .03, 0),
+    "kasik": (-23, -.4, .08, 0), "zil": (-31, .5, .08, 0), "alkis": (-24, .25, .2, 0), "bas": (-18, 0, 0, 0), "islik": (-21, .1, .25, .14)}
 
 
 def mix(tr, bpm):
     for k in ("saz", "saz2"):                         # pick-up resonance, drive, phaser, small amp speaker
-        x = filt(tr[k], "high", 170); x = x + 1.2 * filt(x, "band", [2300, 4300], 1) + .5 * filt(x, "band", [700, 1300], 1)
+        x = filt(tr[k], "high", 170); x = x + 1.2 * filt(x, "band", [2300, 4300], 1) + .9 * filt(x, "band", [380, 900], 1)
         x /= np.sqrt((x[x != 0] ** 2).mean()); tr[k] = filt(phaser(np.tanh(1.1 * x), .35 if k == "saz" else .27), "low", 5600, 2)
     d = tr["darbuka"]; tr["darbuka"] = np.tanh(1.3 * (d + 2.4 * filt(d, "band", [2200, 9000], 1) - .25 * filt(d, "band", [120, 170], 1)))
     out = {}
@@ -314,7 +335,7 @@ def write(path, y):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--vcsl", required=True, help="folder of the VCSL checkout"); ap.add_argument("--bpm", type=float, default=92); ap.add_argument("--stems", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--vcsl", required=True, help="folder of the VCSL checkout"); ap.add_argument("--bpm", type=float, default=89); ap.add_argument("--stems", action="store_true")
     a = ap.parse_args(); o = Path(a.out); o.mkdir(parents=True, exist_ok=True)
     BANK = Bank(a.vcsl)
     st = mix(render(a.bpm), a.bpm); m = sum(st.values())
