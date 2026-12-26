@@ -19,6 +19,13 @@ HOT = ["DkTrDDTr", "DrSkrDSk", "D.SDkDS.", "DDTkrDTr"]
 ROLLING = ["DkkTkkDT", "DrTrDrTr", "DkkDkkSk", "DrTkTDDT"]
 FILLS = ["TrTrDDS.", "RRRRD.S.", "TkkTkkDD", "S.DrS.DD", "DTkDTkDS", "rrRRRRD."]
 INTRO = ["D..D..S.", "DkkTkkDT", "DrTrDrSr", "D.SDrDS.", "TkkTkkTk", "rrrrRRRR"]
+DRIVE = ["DkTkDrTk", "DDTkDkTr", "DkTDkTDk", "DrTkDDSk"]
+STYLES = {  # order of the 8-bar phrases, so that two songs do not get the same drummer's plan
+    "oyun": [LIGHT, MAIN, HOT, MAIN, ROLLING, HOT], "kirik": [MAIN, LIGHT, ROLLING, MAIN, DRIVE, HOT], "hizli": [LIGHT, DRIVE, HOT, ROLLING, DRIVE, HOT]}
+# 10/8 = 3+3+2+2, one token per eighth
+TEN = dict(LIGHT=["D.td.tD.t.", "D.tdgtD.tr", "DgtdrtD.T.", "D.tdgtDgtk"], MAIN=["DgTDrTDgTr", "DrTkrTD.Tk", "DrTDgTDDTr", "DgTkkTDrTk"],
+           HOT=["DrTDkTDkSr", "DkTrkTDDSk", "DkSDkSDrSr", "DrTDrTDkTR"], ROLLING=["DkkDkkDkTk", "DkkTkkDTDT", "DrrDrrDrTr", "DkkSkkDkSk"],
+           FILLS=["TkkTkkTrSS", "rrrRRRD.S.", "S.DS.DDTDT", "DkkDkkRRRR"], INTRO=["D..D..D.S.", "D.tD.tDgTr", "DkkTkkDkTk", "DrTDrTDkSr", "TkkTkkTkTk", "rrrrrrRRRR"])
 GAIN = dict(D=1.0, T=.8, K=.66, S=.95, P=.6)
 
 
@@ -44,7 +51,7 @@ class Player:
         return (filt(y, "low", 1500 + 9000 * v, 1) if v < .75 else y) * v
 
     def bar(self, put, pattern, times, power=1.0, swell=False):
-        """times = 9 stroke times (the last one starts the next bar)."""
+        """times = one more than the tokens (the last one starts the next bar)."""
         r = self.rng
         for k, c in enumerate(pattern):
             t, step = times[k], times[k + 1] - times[k]; g = power * r.uniform(.9, 1.08) * (1.08 if k % 4 == 0 else 1) * (.7 + .4 * k / 7 if swell else 1); j = r.normal(0, .0025)
@@ -56,22 +63,23 @@ class Player:
                 put(self.stroke("K", g * a * .85), t + j); put(self.stroke("T", g * a * r.uniform(.95, 1.2)), t + step / 2 + r.normal(0, .002))
 
 
-def unison(acc):
+def unison(acc, n=8):
     """A bar struck together with the player: his three strongest strokes become düm and tokat, fingers fill the rest."""
-    top = set(np.argsort(-acc)[:3]); return "".join("D" if k == 0 else ("S" if k % 2 == 0 else "D") if k in top else ("r" if k % 2 else "g") for k in range(8))
+    top = set(np.argsort(-acc)[:3]); return "".join("D" if k == 0 else ("S" if k % 2 == 0 else "D") if k in top else ("r" if k % 2 else "g") for k in range(n))
 
 
-def arrange(accents, loud):
+def arrange(accents, loud, style="oyun"):
     """One pattern and power per 2/4 bar, in 8-bar phrases that build, breathe and answer the player."""
-    cycle = [LIGHT, MAIN, HOT, MAIN, ROLLING, HOT]; out = []; n = len(accents)
+    out = []; n = len(accents); ten = accents.shape[1] == 10; fills = TEN["FILLS"] if ten else FILLS; q = 6 if ten else 4
+    cycle = [TEN[k] for k in ("LIGHT", "MAIN", "HOT", "MAIN", "ROLLING", "HOT")] if ten else STYLES[style]
     for b in range(n):
-        ph, k = divmod(b, 8); bank = cycle[ph % len(cycle)]; power = {id(LIGHT): .8, id(MAIN): .92}.get(id(bank), 1.0) * np.clip(loud[b], .85, 1.12)
-        if b == n - 1: pat = "D......."
-        elif b == n - 2: pat = "RRRRRRRR"
-        elif k == 7: pat = FILLS[ph % len(FILLS)]
-        elif k == 3 and ph % 2 == 1: pat = unison(accents[b])
-        elif k == 3: pat = bank[2][:4] + "TrRR"
-        elif accents[b][4:].max() < .35 * accents[b].max() and k > 1: pat = bank[0][:4] + "DrSr"          # he holds a note: answer him
+        ph, k = divmod(b, 8); bank = cycle[ph % len(cycle)]; power = (.8 if bank in (LIGHT, TEN["LIGHT"]) else .92 if bank in (MAIN, TEN["MAIN"]) else 1.0) * np.clip(loud[b], .85, 1.12)
+        if b == n - 1: pat = "D" + "." * (2 * q - 1 if not ten else 9)
+        elif b == n - 2: pat = "R" * accents.shape[1]
+        elif k == 7: pat = fills[ph % len(fills)]
+        elif k == 3 and ph % 2 == 1: pat = unison(accents[b], accents.shape[1])
+        elif k == 3: pat = bank[2][:q] + "TrRR"
+        elif accents[b][q:].max() < .35 * accents[b].max() and k > 1: pat = bank[0][:q] + "DrSr"          # he holds a note: answer him
         else: pat = bank[(0, 1, 0, 0, 0, 1, 2)[k]] if k != 4 else bank[3]
         out.append((pat, power, k in (3, 7)))
     return out
