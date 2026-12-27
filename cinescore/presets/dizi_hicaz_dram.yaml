@@ -1,0 +1,16 @@
+# dizi_hicaz_dram: Türk dizisi dram sahnesi, hicaz / Turkish TV-drama scene in hicaz
+description: Hicaz over a low pedal; a reedy English horn (standing in for ney) carries the motif, strings swell into grief and stay unresolved.
+duration: 60
+emotion_arc:
+  - {at: 0,  feel: mystery, intensity: 0.3}
+  - {at: 30, feel: tension, intensity: 0.55}
+  - {at: 65, feel: grief,   intensity: 0.9}
+  - {at: 85, feel: longing, intensity: 0.4}
+key: D hicaz
+tempo: 70
+palette: [english_horn, strings, piano, contrabass, frame_drum]
+avoid: [synth, vocals]
+ending: unresolved
+ai_layer: none
+seed: 4
+target: youtube

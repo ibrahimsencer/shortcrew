@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from .config import CFG, ROOT, ffmpeg
 from . import brand as B
+from .scoring import compose_bed, is_composed
 
 SR, FPS = 48000, 30
 VOICE_FX = {  # optional colour applied after synthesis
@@ -137,7 +138,9 @@ def mix(j):
     for a, x in parts: vox[int(a * SR):int(a * SR) + len(x)] += x[:max(0, n - int(a * SR))]
     vox *= .92 / max(1e-6, np.abs(vox).max())
     # music bed: looped with crossfade, ducked under the voice, faded in/out
-    src = load_wav(B.music_for(j.brand, s.get("music", "default")), trim=False); m = src.copy(); xf = int(1.5 * SR)
+    mood = s.get("music", "default")
+    bed_file = compose_bed(mood, total, j.work) if is_composed(mood) else B.music_for(j.brand, mood)
+    src = load_wav(bed_file, trim=False); m = src.copy(); xf = int(1.5 * SR)
     while len(m) < n:
         r = np.linspace(0, 1, xf); m[-xf:] = m[-xf:] * (1 - r) + src[:xf] * r; m = np.concatenate([m, src[xf:]])
     m = m[:n] / max(1e-6, np.abs(m[:n]).max())

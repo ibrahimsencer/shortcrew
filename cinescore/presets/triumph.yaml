@@ -1,0 +1,16 @@
+# triumph: zafer / an earned victory
+description: A hopeful horn call grows into full strings, trumpet and timpani; a broad, resolved finish.
+duration: 50
+emotion_arc:
+  - {at: 0,  feel: hope,    intensity: 0.35}
+  - {at: 30, feel: rise,    intensity: 0.6}
+  - {at: 65, feel: triumph, intensity: 1.0}
+  - {at: 88, feel: resolve, intensity: 0.6}
+key: Bb major
+tempo: 92
+palette: [strings, horn, trumpet, timpani, harp]
+avoid: [synth, vocals]
+ending: resolved
+ai_layer: none
+seed: 9
+target: youtube

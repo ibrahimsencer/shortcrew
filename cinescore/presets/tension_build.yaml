@@ -1,0 +1,16 @@
+# tension_build: gerilim tırmanışı / suspense that builds to a hit
+description: Low strings and a pulsing bass hold a secret, dread creeps in, timpani and brass rise to a hard stop.
+duration: 45
+emotion_arc:
+  - {at: 0,  feel: mystery, intensity: 0.25}
+  - {at: 30, feel: tension, intensity: 0.5}
+  - {at: 60, feel: dread,   intensity: 0.75}
+  - {at: 80, feel: rise,    intensity: 0.95}
+key: E minor
+tempo: 84
+palette: [strings, contrabass, piano, horn, timpani]
+avoid: [synth, vocals]
+ending: hard_stop
+ai_layer: none
+seed: 3
+target: youtube

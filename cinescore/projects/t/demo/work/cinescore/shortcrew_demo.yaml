@@ -1,0 +1,16 @@
+# from preset nostalgia
+cue: shortcrew_demo
+duration: 23.4
+emotion_arc:
+  - {at: 0, feel: nostalgia, intensity: 0.3}
+  - {at: 40, feel: warmth, intensity: 0.55}
+  - {at: 70, feel: longing, intensity: 0.7}
+  - {at: 88, feel: calm, intensity: 0.3}
+key: G major
+tempo: 66
+palette: [piano, harp, flute, strings, cello_solo]
+avoid: [drums, synth, vocals]
+ending: fade
+ai_layer: none
+seed: 5
+target: youtube

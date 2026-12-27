@@ -1,0 +1,95 @@
+{
+  "_doc": "Every external asset or model cinescore uses. sha256 null = not fetched/pinned yet: scripts/fetch_assets.py pins it on the first download and verifies it on every later run. commercial true = allowed in monetized output; false = refused under --commercial (the default); null = not decided yet. verified false = licence fields are not yet checked against the source; they are checked before the asset is first used.",
+  "assets": {
+    "generaluser_gs": {
+      "kind": "soundfont",
+      "phase": 2,
+      "path": "soundfonts/GeneralUser-GS.sf2",
+      "url": "https://github.com/mrbumpy409/GeneralUser-GS/raw/main/GeneralUser-GS.sf2",
+      "sha256": "9575028c7a1f589f5770fccc8cff2734566af40cd26ed836944e9a5152688cfe",
+      "size_mb": 32,
+      "license": "GeneralUser GS License v2.0: free use in private or commercial music (documentation/LICENSE.txt in the repo, checked 14 Dec 2026)",
+      "commercial": true,
+      "verified": true,
+      "use": "SF2 renderer bank (tinysoundfont), phase 2 default"
+    },
+    "musescore_general_sf2": {
+      "kind": "soundfont",
+      "phase": 2,
+      "path": "soundfonts/MuseScore_General.sf2",
+      "url": null,
+      "sha256": null,
+      "size_mb": null,
+      "license": "MIT",
+      "commercial": true,
+      "verified": false,
+      "use": "optional fuller SF2 bank (large: ask the user before download)",
+      "required": false
+    },
+    "sfizz_render": {
+      "kind": "tool",
+      "phase": 3,
+      "path": "tools/sfizz-1.2.3-macos/usr/local/bin/sfizz_render",
+      "url": "https://github.com/sfztools/sfizz/releases/download/1.2.3/sfizz-1.2.3-macos.tar.gz",
+      "archive_sha256": "f3c2b4c562abfb1d182fb950503285637e7dee6c9b45baa2a06172923c76a4c7",
+      "sha256": "db3e788ed38a96d9fb866081215b08b1a195c1068d52700ae8794da064c4a6a5",
+      "size_mb": 1.7,
+      "license": "BSD-2-Clause (sfztools/sfizz, GitHub licence API, checked 14 Dec 2026)",
+      "commercial": true,
+      "verified": true,
+      "use": "SFZ renderer (official macOS release; x86_64, runs under Rosetta)"
+    },
+    "vsco2_ce": {
+      "kind": "sfz_library",
+      "phase": 3,
+      "path": "sfz/VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/tree/1.1.0",
+      "sha256": "8f9b131c0ef0acccb9b39b469e1d7fd7e266063fa8c0f1c95345e2d1908091be",
+      "size_mb": 660,
+      "license": "CC0-1.0 (LICENSE file + GitHub licence API, checked 14 Dec 2026)",
+      "commercial": true,
+      "verified": true,
+      "use": "main sampled orchestra (core set chosen by the user on 14 Dec 2026, + timpani, flute, pizzicato bass (82 MB) after the user found SF2 parts artificial), rendered with sfizz; files verified against git blob SHA-1, set digest pinned in sha256",
+      "repo": "sgossner/VSCO-2-CE",
+      "ref": "1.1.0",
+      "sfz": [
+        "UprightPiano",
+        "ViolinEnsSusVib",
+        "ViolaEnsSusVib",
+        "CelloEnsSusVib",
+        "ContrabassSusVB",
+        "Harp",
+        "FHornSus",
+        "Timpani",
+        "FluteSusVib",
+        "ContrabassPizz"
+      ]
+    },
+    "acestep_v15": {
+      "kind": "model",
+      "phase": 5,
+      "local_dir": "~/.local/share/acestep/ACE-Step-1.5",
+      "url": null,
+      "sha256": null,
+      "size_mb": 11000,
+      "license": "code MIT (LICENSE); weights MIT (checkpoints/README.md 'license: mit', states generated music may be used commercially, trained on licensed data); Qwen3-Embedding-0.6B Apache-2.0 (Hugging Face card). Checked 14 Dec 2026",
+      "commercial": true,
+      "verified": true,
+      "use": "AI texture beds and full takes; already installed on this Mac, never re-download",
+      "api": "local server http://127.0.0.1:8001 (release_task / query_result / v1/audio), model acestep-v15-turbo"
+    },
+    "musicgen_melody": {
+      "kind": "model",
+      "phase": 5,
+      "path": "models/musicgen-melody",
+      "url": null,
+      "sha256": null,
+      "size_mb": null,
+      "license": "CC-BY-NC-4.0 (model weights)",
+      "commercial": false,
+      "verified": false,
+      "use": "reorchestrate mode only; refused under --commercial",
+      "required": false
+    }
+  }
+}

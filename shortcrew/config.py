@@ -21,6 +21,7 @@ DEFAULTS = {
     "qwen_base_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16",
     "kokoro_models": str(HOME / ".local/share/shortcrew/models/kokoro"),
     "whisper_model": "small",
+    "python_music": str(ROOT / "cinescore/.venv/bin/python"),          # cinescore (composed beds); see cinescore/README.md
     "chrome": "",                                                        # empty = Playwright's bundled headless shell
     "projects": str(ROOT / "projects"),
 }

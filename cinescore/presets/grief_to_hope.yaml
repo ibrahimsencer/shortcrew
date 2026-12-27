@@ -1,0 +1,16 @@
+# grief_to_hope: yalnızlıktan umuda / from loneliness to hope
+description: Fragile piano opens, solo cello carries the motif, strings and horn lift to a hopeful peak, then a quiet release.
+duration: 60
+emotion_arc:
+  - {at: 0,  feel: fragile, intensity: 0.2}
+  - {at: 35, feel: longing, intensity: 0.5}
+  - {at: 70, feel: hope,    intensity: 0.9}
+  - {at: 90, feel: release, intensity: 0.3}
+key: D minor
+tempo: 72
+palette: [piano, cello_solo, strings, horn, harp]
+avoid: [drums, synth, vocals]
+ending: resolved
+ai_layer: none
+seed: 7
+target: youtube
