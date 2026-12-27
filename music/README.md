@@ -28,3 +28,9 @@ Instead of a library bed, a script can ask for a score written for that video:
 that lands on the last frame), renders it with sampled orchestral instruments and masters it to -14 LUFS.
 Setup and the brief format: [cinescore/README.md](../cinescore/README.md). Set `python_music` in
 `shortcrew.local.toml` if its environment is not at `cinescore/.venv`.
+
+## The sound the creator approved (saz + darbuka)
+
+A real saz performance with our darbuka under it: [ankara/README.md](ankara/README.md). Start here before making any new
+music. The approved take (v8) is `ankara/darbuka.py` strokes over Freesound 115227, a shopkeeper playing bağlama; the
+rendered audio is not in the repo. The saz is never synthesised or stitched from samples.
