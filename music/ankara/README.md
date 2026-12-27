@@ -19,6 +19,8 @@ The saz is always a real performance; notes stitched together from samples were 
 
 Both recordings are on YouTube under Creative Commons Attribution, which allows reuse with credit. Check the licence again before publishing,
 and check the rights to the tune itself: the licence covers the performance only.
+SymbTr lists "Bahçe Duvarını" under Neşet Ertaş, so the first one may need permission for the composition; Fidayda is listed as a folk tune of
+Ankara without a composer.
 
 | Track | Recording | Tempo map |
 |---|---|---|
