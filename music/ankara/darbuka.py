@@ -19,9 +19,22 @@ HOT = ["DkTrDDTr", "DrSkrDSk", "D.SDkDS.", "DDTkrDTr"]
 ROLLING = ["DkkTkkDT", "DrTrDrTr", "DkkDkkSk", "DrTkTDDT"]
 FILLS = ["TrTrDDS.", "RRRRD.S.", "TkkTkkDD", "S.DrS.DD", "DTkDTkDS", "rrRRRRD."]
 INTRO = ["D..D..S.", "DkkTkkDT", "DrTrDrSr", "D.SDrDS.", "TkkTkkTk", "rrrrRRRR"]
-DRIVE = ["DkTkDrTk", "DDTkDkTr", "DkTDkTDk", "DrTkDDSk"]
-STYLES = {  # order of the 8-bar phrases, so that two songs do not get the same drummer's plan
-    "oyun": [LIGHT, MAIN, HOT, MAIN, ROLLING, HOT], "kirik": [MAIN, LIGHT, ROLLING, MAIN, DRIVE, HOT], "hizli": [LIGHT, DRIVE, HOT, ROLLING, DRIVE, HOT]}
+STYLES = {"oyun": [LIGHT, MAIN, HOT, MAIN, ROLLING, HOT]}   # order of the 8-bar phrases (v8, approved; rendered at commit 5512d74)
+# Ankara: the skeleton is what the rhythm boxes of two wedding recordings play, "düm . tı kı düm . tek ." and "düm . . ka düm . tek .";
+# the saz leaves the 16th after each beat empty, so the small fingers go there. One groove is held for a whole phrase, then comes a fill.
+VERSE = [["D.tkd.t.", "Dgtkd.tk", "D.tkd.t.", "D..kd.tk"], ["DgtkD.t.", "D.tkDrt.", "DgtkD.tk", "D..KD.t."],     # a line, its repeat,
+         ["DrtkD.T.", "D..KDrtk", "DrtkD.Tk", "D.TkDrT."]]                                                      # and on the way to the chorus
+LEVELS = [["DrTkDgTk", "D.TkDrT.", "DrTkDgTr", "DrT.DgTk"], ["DrTkDrSk", "D..KDrTk", "DrSkrDSk", "DrTkDDSk"],     # groove, show,
+          ["D..KD..K", "DrTkDrSk", "D..KDrTk", "DrSkD..K"], ["DkTkDkTk", "DrTrDrTk", "DkTkDrSr", "DkkTkkDT"],     # 3+1 push, run,
+          ["DrTrDrSr", "DkSkDkSk", "DDTkDDSk", "DrSrDrTr"]]                                                      # everything
+ANSWERS = ["D.tkdrSr", "D.tkD.S.", "Dgtkrrrr", "D.S.drtk", "D.tkdkkt"]     # under the voice, at the end of a line
+TURNS = ["TrTrDDS.", "DkkDkkSS", "RRRRD.S.", "S.DrS.DD", "D.SrD.Sr", "DgSkrDSk", "DrSDrrSD"]
+TO_SINGER = ["DrTrD.S.", "S.S.D...", "TkkTkkD.", "D.S...S.", "DkS.D.S."]   # a fill that stops: the voice comes in alone
+TO_SAZ = ["TkTkRRRR", "DTkDTkRR", "S.DrRRRR", "D.SkrrRR", "DkSkRRRR"]     # a fill that pushes on
+ENDINGS = ["DTkDTkS.", "DkkTkkD.", "D.S.DDS.", "DrS.DrS."]
+SOLOS = [["D.tkD.t.", "DgTkDrT.", "DkkTkkDT", "DrSkrDS.", "TkTrTkTr", "rrrrRRRR"],
+         ["D..kD.T.", "D..kDrT.", "DkkDkkT.", "DrTkTrS.", "DTkDTkDT", "rrRRRRRR"],
+         INTRO[:4] + ["D.tkD.T.", "DrTkDrTk"] + INTRO[4:]]              # eight bars: the approved intro with the groove in the middle
 # 10/8 = 3+3+2+2, one token per eighth
 TEN = dict(LIGHT=["D.td.tD.t.", "D.tdgtD.tr", "DgtdrtD.T.", "D.tdgtDgtk"], MAIN=["DgTDrTDgTr", "DrTkrTD.Tk", "DrTDgTDDTr", "DgTkkTDrTk"],
            HOT=["DrTDkTDkSr", "DkTrkTDDSk", "DkSDkSDrSr", "DrTDrTDkTR"], ROLLING=["DkkDkkDkTk", "DkkTkkDTDT", "DrrDrrDrTr", "DkkSkkDkSk"],
@@ -66,6 +79,36 @@ class Player:
 def unison(acc, n=8):
     """A bar struck together with the player: his three strongest strokes become düm and tokat, fingers fill the rest."""
     top = set(np.argsort(-acc)[:3]); return "".join("D" if k == 0 else ("S" if k % 2 == 0 else "D") if k in top else ("r" if k % 2 else "g") for k in range(n))
+
+
+def fit(bank, acc, used):
+    """The fill whose loud strokes fall where the saz strikes in this bar, but not one of the last two that were played."""
+    loud = lambda p: [GAIN.get(c, 0 if c == "." else .55 if c == "R" else .25) for c in p]; fresh = [p for p in bank if p not in used[-2:]] or bank
+    best = max(fresh, key=lambda p: np.corrcoef(loud(p), acc)[0, 1]); used.append(best); return best
+
+
+def arrange_song(parts, accents, seed=0):
+    """parts = [(kind, [bars in each phrase])]; kind: solo (darbuka alone), soz (verse), nakarat (chorus) or saz (instrumental).
+    Holds back under the verse, opens up in the chorus, grows through the instrumental, goes one level up each time a part comes back
+    and closes every phrase together with the saz.
+    One (pattern, power, swell) per bar."""
+    out, used, solos, seen = [], [], seed, dict(soz=0, nakarat=0, saz=0)
+    for i, (kind, phrases) in enumerate(parts):
+        after, size, m = parts[i + 1][0] if i + 1 < len(parts) else None, sum(phrases), 0
+        for j, length in enumerate(phrases):
+            for k in range(length):
+                acc = accents[len(out)]; more = "DrTk" * (len(acc) // 4 - 2); acc = acc[-8:]; end, close = k == length - 1, m == size - 1; m += 1
+                if kind == "solo": line = SOLOS[2] if size > 6 else SOLOS[solos % 2]; bar = (line[-1] if close else line[(m - 1) % (len(line) - 1)], 1.15, m > size - 2)
+                elif close: bar = (fit(ENDINGS if after is None else TO_SINGER if after == "soz" else TO_SAZ, acc, used), 1.0, True)
+                elif kind == "soz": bar = (fit(ANSWERS, acc, used) if end else VERSE[2 if len(phrases) > 2 and 3 * j >= 2 * len(phrases) else j % 2][k % 4], .8 + .02 * min(j, 5), end)
+                elif kind == "nakarat": bar = (fit(TURNS, acc, used) if end else LEVELS[min(seen[kind], 2)][k % 4], .9 + .03 * min(j, 3), end)
+                else:
+                    bank = LEVELS[min(3 * j // len(phrases) + min(seen[kind], 2), 4)]; held = k > 1 and acc[4:].max() < .35 * acc.max()
+                    pat = fit(TURNS, acc, used) if end else unison(acc) if k == 2 and j == len(phrases) - 1 else bank[0][:4] + "DrSr" if held else bank[(0, 1, 0, 2)[k % 4]]; bar = (pat, .95 + .1 * m / size, end)
+                out.append((more + bar[0],) + bar[1:])                    # a bar of three beats keeps the groove for one, then plays its fill
+        solos += kind == "solo"
+        if kind in seen and (after != kind): seen[kind] += 1
+    return out
 
 
 def arrange(accents, loud, style="oyun"):
