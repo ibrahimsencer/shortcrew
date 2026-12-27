@@ -1,18 +1,19 @@
-// Ephemera "Kökenler 01: tahtaya vurmak". node kokenler01.js [outDir] [--stills]
+// Ephemera "Kökenler". node kokenler.js [outDir] [--stills]   (episode 1 is built in; EP=./ep02.js for another)
 const fs=require('fs'),path=require('path'),{spawn,execFileSync}=require('child_process'),{chromium}=require('playwright');
 const out=path.resolve(process.argv[2]||'out');fs.mkdirSync(out,{recursive:true});
-const FPS=30,DUR=24;
+const EP=process.env.EP?require(path.resolve(process.env.EP)):{};
+const NUM=EP.num||'01',ARTS=EP.arts||{},FPS=30,DUR=EP.dur||24;
 // [start, size, lines, art]
-const BEATS=[
+const BEATS=EP.beats||[
  [0,96,['Tahtaya','vurdun.','','Peki kime','haber verdin?'],'knock'],
  [3.5,66,['Bir anlatıya göre','ağaçlarda ruhlar','yaşardı; vurmak','onlardan korunma','istemekti.'],'tree'],
  [7.8,66,['Bir başkasına göre','kötülük duymasın','diye gürültü','yapılırdı.'],'waves'],
  [11.4,66,['Halk bilimci','Steve Roud ise izi','bir çocuk oyununa','bağlıyor: 19. yüzyılda','tahtaya değen','yakalanmazdı.'],'chase'],
  [16.8,76,['Kesin cevabı','kimse bilmiyor.','','Ama elin yine','tahtaya gidecek.'],'knock'],
  [21,96,['Sen hangisine','inanırdın?'],'knock']];
-const KNOCKS=[.3,.55,.8,3.5,7.8,11.4,18.9,19.15,19.4,21];
+const KNOCKS=EP.knocks||[.3,.55,.8,3.5,7.8,11.4,18.9,19.15,19.4,21];
 // runs in the page
-function draw(t,BEATS,KNOCKS){
+function draw(t,BEATS,KNOCKS,NUM,ARTS){
  const c=x=>Math.max(0,Math.min(1,x));let i=BEATS.length-1;while(BEATS[i][0]>t)i--;
  const [s,size,lines,art]=BEATS[i],u=t-s,end=i<BEATS.length-1?BEATS[i+1][0]:1e9,fade=c((end-t)/.3);
  let y=330,text='';lines.forEach((l,n)=>{if(!l){y+=size*.6;return}const a=i?c((u-n*.22)/.4):1;
@@ -28,6 +29,7 @@ function draw(t,BEATS,KNOCKS){
  if(art==='chase'){const p=c(u/3.4),q=c((u-.5)/3.6),x=200+p*520,yy=1520-Math.sin(p*9)*60-p*120;
   g+=`<rect x="720" y="1290" width="150" height="230" stroke="#F4EFE7" stroke-width="3"/><path d="M742 1340C780 1325 820 1355 850 1338M742 1400C780 1385 820 1415 850 1398M742 1460C780 1445 820 1475 850 1458" stroke="#4C80B0" stroke-width="2.5"/>`+
   `<circle cx="${x}" cy="${yy}" r="22" fill="#F4EFE7"/><circle cx="${170+q*430}" cy="${1520-Math.sin(q*9-1)*60-q*110}" r="28" stroke="#4C80B0" stroke-width="5"/>`}
+ if(ARTS[art])g+=eval('('+ARTS[art]+')')(u,c,d,t);
  let ring='';for(const k of KNOCKS){const a=t-k;if(a<0||a>1.1||art!=='knock')continue;for(let n=0;n<3;n++){const p=c((a-n*.1)/1);if(p<=0)continue;
    ring+=`<ellipse cx="540" cy="1400" rx="${20+p*400}" ry="${9+p*176}" stroke="#F4EFE7" stroke-width="${5*(1-p)+1}" opacity="${1-p}"/>`}
   ring+=`<circle cx="540" cy="1400" r="${9+22*Math.max(0,1-a*5)}" fill="#F4EFE7"/>`}
@@ -38,7 +40,7 @@ function draw(t,BEATS,KNOCKS){
 <rect width="1080" height="1920" fill="url(#g)"/><rect width="1080" height="1920" fill="url(#p)"/>
 <circle cx="${960-t*5}" cy="${250+t*4}" r="300" fill="#2F5E8C" opacity=".17"/>
 <rect x="60" y="60" width="960" height="1800" fill="none" stroke="#2F5E8C" stroke-opacity=".34" stroke-width="2"/>
-<text x="120" y="180" font-family="Helvetica,Arial,sans-serif" font-size="28" letter-spacing="8" fill="#4C80B0">KÖKENLER · 01</text>
+<text x="120" y="180" font-family="Helvetica,Arial,sans-serif" font-size="28" letter-spacing="8" fill="#4C80B0">KÖKENLER · ${NUM}</text>
 <g font-family="Georgia,'Times New Roman',serif" fill="#F4EFE7">${text}</g>
 <g fill="none"><rect x="160" y="1130" width="760" height="560" stroke="#4C80B0" stroke-width="2.5" opacity=".8"/><g stroke="#4C80B0" stroke-width="2.5" opacity=".4">${grain}</g><g opacity="${fade}">${g}</g>${ring}</g>
 <text x="120" y="1790" font-family="Helvetica,Arial,sans-serif" font-size="30" letter-spacing="9" fill="#F4EFE7" fill-opacity=".55">EPHEMERA</text></svg>`;
@@ -47,16 +49,17 @@ function draw(t,BEATS,KNOCKS){
 function wav(file){const R=48000,N=DUR*R,a=new Float64Array(N);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/1073741824-1;
  for(const [f,v] of [[110,.05],[164.81,.035],[220,.025],[261.63,.018],[329.63,.01]])for(let i=0;i<N;i++){const t=i/R;
   a[i]+=v*Math.sin(2*Math.PI*f*t)*(.75+.25*Math.sin(2*Math.PI*(.07+f/4000)*t))*Math.min(1,t/1.5,(DUR-t)/2)}
- for(const k of KNOCKS){let lp=0;for(let j=0;j<R*.25;j++){const t=j/R,i=Math.round(k*R)+j;if(i>=N)break;lp+=(rnd()-lp)*.25;
+ for(const k of KNOCKS){let lp=0;if(EP.ping){for(let j=0;j<R*1.6;j++){const t=j/R,i=Math.round(k*R)+j;if(i>=N)break;
+  for(const [f,v,dk] of [[880,.2,4],[2093,.07,7],[1318.5,.09,5]])a[i]+=v*Math.sin(2*Math.PI*f*t)*Math.exp(-t*dk)*Math.min(1,t/.002)}continue}for(let j=0;j<R*.25;j++){const t=j/R,i=Math.round(k*R)+j;if(i>=N)break;lp+=(rnd()-lp)*.25;
   a[i]+=Math.min(1,t/.001)*(.45*Math.sin(2*Math.PI*190*t)*Math.exp(-t*30)+.3*Math.sin(2*Math.PI*437*t)*Math.exp(-t*45)+.14*Math.sin(2*Math.PI*910*t)*Math.exp(-t*70)+.5*lp*Math.exp(-t*160))}}
  const b=Buffer.alloc(44+N*2);b.write('RIFF');b.writeUInt32LE(36+N*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);
  b.writeUInt32LE(R,24);b.writeUInt32LE(R*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(N*2,40);
  for(let i=0;i<N;i++)b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,a[i]))*32767),44+i*2);fs.writeFileSync(file,b)}
 (async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:1080,height:1920}});await p.setContent('<body style="margin:0">');
- const at=async t=>{await p.evaluate(`(${draw})(${t},${JSON.stringify(BEATS)},${JSON.stringify(KNOCKS)})`);return p.screenshot({type:'jpeg',quality:92})};
- if(process.argv.includes('--stills')){const f=[0.9,6.5,9.5,14,19.5,23];for(let i=0;i<f.length;i++)fs.writeFileSync(`${out}/s${i}.jpg`,await at(f[i]));
+ const at=async t=>{await p.evaluate(`(${draw})(${t},${JSON.stringify(BEATS)},${JSON.stringify(KNOCKS)},'${NUM}',${JSON.stringify(Object.fromEntries(Object.entries(ARTS).map(([k,f])=>[k,f.toString()])))})`);return p.screenshot({type:'jpeg',quality:92})};
+ if(process.argv.includes('--stills')){const f=BEATS.slice(1,7).map((b,i)=>((BEATS[i+1]?BEATS[i+1][0]:DUR)-.6));for(let i=0;i<f.length;i++)fs.writeFileSync(`${out}/s${i}.jpg`,await at(f[i]));
   execFileSync('ffmpeg',['-v','error','-y','-i',`${out}/s%d.jpg`,'-vf','scale=360:-1,tile=3x2',`-frames:v`,'1',`${out}/sheet.jpg`])}
- else{wav(`${out}/a.wav`);const mp4=`${out}/ephemera-kokenler-01.mp4`;
+ else{wav(`${out}/a.wav`);const mp4=`${out}/ephemera-kokenler-${NUM}.mp4`;
   const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',FPS,'-i','-','-i',`${out}/a.wav`,'-af','loudnorm=I=-16:TP=-1.5','-ar','48000','-c:v','libx264','-pix_fmt','yuv420p','-crf','19','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',mp4].map(String),{stdio:['pipe','inherit','inherit']});
   for(let i=0;i<DUR*FPS;i++){if(!ff.stdin.write(await at(i/FPS)))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();
   await new Promise(r=>ff.on('close',r));console.log(mp4)}
