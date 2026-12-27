@@ -34,3 +34,4 @@ Setup and the brief format: [cinescore/README.md](../cinescore/README.md). Set `
 A real saz performance with our darbuka under it: [ankara/README.md](ankara/README.md). Start here before making any new
 music. The approved take (v8) is `ankara/darbuka.py` strokes over Freesound 115227, a shopkeeper playing bağlama; the
 rendered audio is not in the repo. The saz is never synthesised or stitched from samples.
+Credit: "turkish-baglama.wav by xserra, freesound.org/s/115227, CC BY 4.0" and "Doumbek by pjcohen, freesound.org, CC BY 4.0".
