@@ -2,13 +2,13 @@
 const bead=(u,c)=>[[230,'#2F5E8C'],[150,'#F4EFE7'],[100,'#7FB2E0'],[48,'#0D0B09']].map(([r,f],i)=>`<circle cx="540" cy="1410" r="${r*c(.4+u*1.5-i*.15)}" fill="${f}"/>`).join('')+'<circle cx="520" cy="1390" r="11" fill="#F4EFE7"/>';
 module.exports={num:'02',dur:27,ping:true,knocks:[.3,4,8.2,13,17,20.6,23.6],
  beats:[
-  [0,88,['Kapıdaki o göz','neden mavi?'],'bead'],
-  [4,66,['İnanışa göre kıskanç','bir bakış zarar verir.','Boncuk o bakışı','kendi üstüne çeker.'],'watch'],
-  [8.2,66,['Suriye’de Tell Brak’ta','5000 yıldan eski göz','figürleri bulundu.','Boncukla bağı ise','tartışmalı.'],'idols'],
-  [13,66,['Mavisi, bir görüşe göre,','eski Mısır’ın bakırlı','sırlarından geliyor.','Cam göz boncukları ise','binlerce yıllık.'],'beads'],
-  [17,66,['Bizde de ustalar onu','İzmir’in Görece köyünde','ateşte tek tek','biçimlendiriyor.'],'fire'],
-  [20.6,76,['Çatlarsa derler ki:','“Nazarı o aldı.”'],'crack'],
-  [23.6,80,['Sana en son','ne zaman','nazar değdi?'],'bead']],
+  [0,88,['That eye on','the door.','Why is it blue?'],'bead'],
+  [4,66,['The belief: an','envious look can','harm you. The bead','draws it to itself.'],'watch'],
+  [8.2,66,['At Tell Brak, Syria,','eye figures over','5,000 years old','were found. Their link','to the bead is debated.'],'idols'],
+  [13,66,['One view traces','the blue to ancient','Egyptian glazes.','Glass eye beads are','thousands of years old.'],'beads'],
+  [17,66,['In Turkey, makers','in Görece, near İzmir,','still shape them','one by one over fire.'],'fire'],
+  [20.6,76,['If it cracks,','they say:','“It took the hit.”'],'crack'],
+  [23.6,80,['When did you','last feel the','evil eye?'],'bead']],
  arts:{
   bead,
   watch:(u,c,d)=>d('M250 1410Q540 1200 830 1410Q540 1620 250 1410',0,'#F4EFE7',4)+`<circle cx="${540+Math.sin(u*1.8)*70}" cy="1410" r="70" stroke="#4C80B0" stroke-width="6"/><circle cx="${540+Math.sin(u*1.8)*70}" cy="1410" r="26" fill="#F4EFE7"/>`,

@@ -5,12 +5,12 @@ const EP=process.env.EP?require(path.resolve(process.env.EP)):{};
 const NUM=EP.num||'01',ARTS=EP.arts||{},FPS=30,DUR=EP.dur||24;
 // [start, size, lines, art]
 const BEATS=EP.beats||[
- [0,96,['Tahtaya','vurdun.','','Peki kime','haber verdin?'],'knock'],
- [3.5,66,['Bir anlatıya göre','ağaçlarda ruhlar','yaşardı; vurmak','onlardan korunma','istemekti.'],'tree'],
- [7.8,66,['Bir başkasına göre','kötülük duymasın','diye gürültü','yapılırdı.'],'waves'],
- [11.4,66,['Halk bilimci','Steve Roud ise izi','bir çocuk oyununa','bağlıyor: 19. yüzyılda','tahtaya değen','yakalanmazdı.'],'chase'],
- [16.8,76,['Kesin cevabı','kimse bilmiyor.','','Ama elin yine','tahtaya gidecek.'],'knock'],
- [21,96,['Sen hangisine','inanırdın?'],'knock']];
+ [0,96,['You knocked','on wood.','','But who were','you telling?'],'knock'],
+ [3.5,66,['One story says','spirits lived','in trees, and a','knock asked them','for protection.'],'tree'],
+ [7.8,66,['Another says','people made noise','so that bad luck','could not hear.'],'waves'],
+ [11.4,66,['Folklorist','Steve Roud links it','to a 19th-century','children’s game:','whoever touched','wood was safe.'],'chase'],
+ [16.8,76,['Nobody knows','for sure.','','But your hand','will still reach','for it.'],'knock'],
+ [21,96,['Which one would','you believe?'],'knock']];
 const KNOCKS=EP.knocks||[.3,.55,.8,3.5,7.8,11.4,18.9,19.15,19.4,21];
 // runs in the page
 function draw(t,BEATS,KNOCKS,NUM,ARTS){
@@ -40,7 +40,7 @@ function draw(t,BEATS,KNOCKS,NUM,ARTS){
 <rect width="1080" height="1920" fill="url(#g)"/><rect width="1080" height="1920" fill="url(#p)"/>
 <circle cx="${960-t*5}" cy="${250+t*4}" r="300" fill="#2F5E8C" opacity=".17"/>
 <rect x="60" y="60" width="960" height="1800" fill="none" stroke="#2F5E8C" stroke-opacity=".34" stroke-width="2"/>
-<text x="120" y="180" font-family="Helvetica,Arial,sans-serif" font-size="28" letter-spacing="8" fill="#4C80B0">KÖKENLER · ${NUM}</text>
+<text x="120" y="180" font-family="Helvetica,Arial,sans-serif" font-size="28" letter-spacing="8" fill="#4C80B0">ORIGINS · ${NUM}</text>
 <g font-family="Georgia,'Times New Roman',serif" fill="#F4EFE7">${text}</g>
 <g fill="none"><rect x="160" y="1130" width="760" height="560" stroke="#4C80B0" stroke-width="2.5" opacity=".8"/><g stroke="#4C80B0" stroke-width="2.5" opacity=".4">${grain}</g><g opacity="${fade}">${g}</g>${ring}</g>
 <text x="120" y="1790" font-family="Helvetica,Arial,sans-serif" font-size="30" letter-spacing="9" fill="#F4EFE7" fill-opacity=".55">EPHEMERA</text></svg>`;
@@ -48,7 +48,7 @@ function draw(t,BEATS,KNOCKS,NUM,ARTS){
 // wood knocks over a quiet A-minor pad, synthesised here
 function wav(file){const R=48000,N=DUR*R,a=new Float64Array(N);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/1073741824-1;
  for(const [f,v] of [[110,.05],[164.81,.035],[220,.025],[261.63,.018],[329.63,.01]])for(let i=0;i<N;i++){const t=i/R;
-  a[i]+=v*Math.sin(2*Math.PI*f*t)*(.75+.25*Math.sin(2*Math.PI*(.07+f/4000)*t))*Math.min(1,t/1.5,(DUR-t)/2)}
+  a[i]+=(process.env.MUSIC?0:v)*Math.sin(2*Math.PI*f*t)*(.75+.25*Math.sin(2*Math.PI*(.07+f/4000)*t))*Math.min(1,t/1.5,(DUR-t)/2)}
  for(const k of KNOCKS){let lp=0;if(EP.ping){for(let j=0;j<R*1.6;j++){const t=j/R,i=Math.round(k*R)+j;if(i>=N)break;
   for(const [f,v,dk] of [[880,.2,4],[2093,.07,7],[1318.5,.09,5]])a[i]+=v*Math.sin(2*Math.PI*f*t)*Math.exp(-t*dk)*Math.min(1,t/.002)}continue}for(let j=0;j<R*.25;j++){const t=j/R,i=Math.round(k*R)+j;if(i>=N)break;lp+=(rnd()-lp)*.25;
   a[i]+=Math.min(1,t/.001)*(.45*Math.sin(2*Math.PI*190*t)*Math.exp(-t*30)+.3*Math.sin(2*Math.PI*437*t)*Math.exp(-t*45)+.14*Math.sin(2*Math.PI*910*t)*Math.exp(-t*70)+.5*lp*Math.exp(-t*160))}}
@@ -60,7 +60,7 @@ function wav(file){const R=48000,N=DUR*R,a=new Float64Array(N);let seed=7;const 
  if(process.argv.includes('--stills')){const f=BEATS.slice(1,7).map((b,i)=>((BEATS[i+1]?BEATS[i+1][0]:DUR)-.6));for(let i=0;i<f.length;i++)fs.writeFileSync(`${out}/s${i}.jpg`,await at(f[i]));
   execFileSync('ffmpeg',['-v','error','-y','-i',`${out}/s%d.jpg`,'-vf','scale=360:-1,tile=3x2',`-frames:v`,'1',`${out}/sheet.jpg`])}
  else{wav(`${out}/a.wav`);const mp4=`${out}/ephemera-kokenler-${NUM}.mp4`;
-  const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',FPS,'-i','-','-i',`${out}/a.wav`,'-af','loudnorm=I=-16:TP=-1.5','-ar','48000','-c:v','libx264','-pix_fmt','yuv420p','-crf','19','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',mp4].map(String),{stdio:['pipe','inherit','inherit']});
+  const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',FPS,'-i','-','-i',`${out}/a.wav`,...(process.env.MUSIC?['-i',process.env.MUSIC,'-filter_complex',`[2:a]loudnorm=I=-18:TP=-3,afade=t=out:st=${DUR-2}:d=2[m];[1:a]volume=.6[s];[m][s]amix=inputs=2:duration=shortest:normalize=0,alimiter=limit=.84:level=false[x]`,'-map','0:v','-map','[x]']:['-af','loudnorm=I=-16:TP=-1.5']),'-ar','48000','-c:v','libx264','-pix_fmt','yuv420p','-crf','19','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',mp4].map(String),{stdio:['pipe','inherit','inherit']});
   for(let i=0;i<DUR*FPS;i++){if(!ff.stdin.write(await at(i/FPS)))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();
   await new Promise(r=>ff.on('close',r));console.log(mp4)}
  await br.close()})();

@@ -3,12 +3,12 @@ const frame='<ellipse cx="540" cy="1410" rx="170" ry="240" stroke="#F4EFE7" stro
 const CR=['M540 1390L470 1290L450 1180','M540 1390L640 1320L690 1230','M540 1390L600 1500L580 1645','M540 1390L440 1460L385 1500','M540 1390L530 1260L560 1175'];
 module.exports={num:'03',dur:25,ping:true,knocks:[.8,4.2,8.6,12.8,17.4,21.5],
  beats:[
-  [0,88,['Ayna kırıldı.','Neden tam','7 yıl?'],'break'],
-  [4.2,66,['Eski bir inanışa göre','yansıman, ruhunun','bir parçasını taşır.'],'soul'],
-  [8.6,66,['Ayna kırılırsa','o parça da','zarar görürdü.'],'shards'],
-  [12.8,66,['7 sayısı ise sıkça','Romalılara bağlanır:','hayat yedi yılda bir','yenilenirmiş.'],'seven'],
-  [17.4,66,['Bunun sağlam','bir kanıtı yok.','Anlatı yine de','yaşıyor.'],'scroll'],
-  [21.5,80,['Sen olsan','kırık aynaya','bakar mıydın?'],'break']],
+  [0,88,['A mirror breaks.','Why exactly','seven years?'],'break'],
+  [4.2,66,['An old belief says','your reflection holds','a piece of your soul.'],'soul'],
+  [8.6,66,['Break the mirror','and that piece','is harmed too.'],'shards'],
+  [12.8,66,['The seven is often','traced to Rome:','life was said to renew','every seven years.'],'seven'],
+  [17.4,66,['There is no','solid proof.','The story','lives on.'],'scroll'],
+  [21.5,80,['Would you look','into a broken','mirror?'],'break']],
  arts:{
   break:`(u,c,d)=>'${frame}'+${JSON.stringify(CR)}.map((p,i)=>d(p,.6+i*.05,'#F4EFE7',4)).join('')`,
   soul:`(u,c,d)=>{const f=(o,x)=>'<g opacity="'+o+'" transform="translate('+x+' 0)" stroke="#F4EFE7" stroke-width="4"><circle cx="540" cy="1340" r="55"/><path d="M450 1540Q455 1420 540 1420Q625 1420 630 1540"/></g>';return '${frame}'+f(c(u),0)+f(.35*c(u-1),Math.sin(u*2)*28)}`,
