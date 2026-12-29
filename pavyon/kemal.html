@@ -1,0 +1,59 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><style>
+@font-face{font-family:RH;font-weight:300 900;src:url(node_modules/@fontsource-variable/red-hat-display/files/red-hat-display-latin-ext-wght-normal.woff2);unicode-range:U+0100-0130,U+0132-0151,U+0154-02FF,U+1E00-1EFF}
+@font-face{font-family:RH;font-weight:300 900;src:url(node_modules/@fontsource-variable/red-hat-display/files/red-hat-display-latin-wght-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+*{margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#cbb48c;font-family:RH}
+svg{position:absolute;inset:0}
+.lt{position:absolute;left:0;top:1290px;color:#fff;background:#2a1c14;padding:20px 44px 24px 70px}
+.lt b{display:block;font-weight:800;font-size:66px;letter-spacing:-1px}.lt i{display:block;font-weight:500;font-size:48px;margin-top:2px}
+.cap{position:absolute;left:60px;right:60px;top:1530px;text-align:center;font-weight:800;font-size:64px;line-height:1.12;color:#fff;-webkit-text-stroke:14px #2a1c14;paint-order:stroke fill}
+</style>
+<svg viewBox="0 0 1080 1920" id="s" stroke-linecap="round" stroke-linejoin="round"></svg>
+<div class="lt"><b>Kemal T., 1974</b><i>Nalbur</i></div>
+<div class="cap" id="cap">Ben yirmi sene<br>boşuna battım.</div>
+<script>
+const I='#2a1c14';let o='';const P=(d,f='none',w=9,x='')=>o+=`<path d="${d}" fill="${f}" stroke="${I}" stroke-width="${w}" ${x}/>`;const G=(t,b)=>{o+=`<g transform="${t}">`;b();o+='</g>'};
+// wall: pegboard of a hardware shop
+o+=`<defs><pattern id="peg" width="54" height="54" patternUnits="userSpaceOnUse"><circle cx="27" cy="27" r="5" fill="#a98d62"/></pattern><radialGradient id="v" cx=".5" cy=".42" r=".75"><stop offset=".55" stop-color="#2a1c14" stop-opacity="0"/><stop offset="1" stop-color="#2a1c14" stop-opacity=".55"/></radialGradient></defs><rect width="1080" height="1920" fill="#cbb48c"/><rect width="1080" height="1130" fill="url(#peg)"/>`;
+// LED sign, scrolling
+o+=`<rect x="250" y="150" width="580" height="120" rx="10" fill="#160d0b" stroke="${I}" stroke-width="9"/><text x="540" y="236" text-anchor="middle" font-family="Share Tech Mono,JetBrains Mono" font-weight="700" font-size="60" fill="#ff4a2e" letter-spacing="2">BORCUM YOKTUR</text>`;
+const hang=(x,y,f)=>{G(`translate(${x} ${y})`,()=>{P('M0 -26 v26','none',9);f()})};
+hang(120,350,()=>{P('M-14 0 h28 v210 q-14 16 -28 0z','#c8472f');P('M-62 -4 q0 -40 40 -40 h62 q34 4 30 40 h-34 v18 h-60 v-18z','#8c96a0')}); // hammer
+hang(960,350,()=>{P('M-12 60 q-50 90 -40 190 q16 14 30 0 q4 -80 34 -150z','#2f6fb0');P('M12 60 q50 90 40 190 q-16 14 -30 0 q-4 -80 -34 -150z','#2f6fb0');P('M-22 70 q-16 -60 18 -80 v44 h8 v-44 q34 20 18 80 q-22 22 -44 0z','#8c96a0')}); // pliers
+hang(130,690,()=>{P('M-18 0 h36 v64 q30 14 30 54 v0 h-96 v0 q0 -40 30 -54z','#e0a52c');P('M-9 118 h18 v120 h-18z','#8c96a0')}); // screwdriver
+o+=`<g transform="translate(950 800)" fill="none" stroke="${I}"><circle r="104" stroke-width="58"/><circle r="104" stroke="#3f8f5a" stroke-width="40"/><circle r="104" stroke-width="5" stroke-dasharray="1 0"/><path d="M60 84 q60 60 30 150" stroke-width="58"/><path d="M60 84 q60 60 30 150" stroke="#3f8f5a" stroke-width="40"/></g>`; // hose
+// shelf with paint cans
+P('M-20 1080 h1120 v44 h-1120z','#8a5f3a');
+[[40,'#c8472f'],[190,'#e9dfc8'],[800,'#e0a52c'],[945,'#2f6fb0']].forEach(([x,c])=>{P(`M${x} 940 h126 v140 h-126z`,'#d9dce0');P(`M${x} 976 h126 v66 h-126z`,c);P(`M${x-6} 926 h138 v20 h-138z`,'#aeb6bd')});
+// Kemal
+G('translate(540 0)',()=>{
+ P('M-330 1920 q-20 -560 150 -640 q80 -34 180 -34 q100 0 180 34 q170 80 150 640z','#7b8f63',11);         // jumper vest body
+ P('M-330 1920 q-30 -520 128 -628 q-10 300 -40 628z','#e9e3d2',11);P('M330 1920 q30 -520 -128 -628 q10 300 40 628z','#e9e3d2',11); // shirt sleeves
+ P('M-120 1240 L0 1440 L120 1240z','#e9e3d2',10);
+ P('M-86 1120 h172 v150 q-86 90 -172 0z','#d99a72',11);                                                   // neck
+ P('M-86 1240 L-150 1262 L-92 1372 L0 1290 L92 1372 L150 1262 L86 1240 Q0 1330 -86 1240z','#f6f1e4',10);  // collar
+ P('M-206 800 q-52 -10 -48 52 q6 66 60 60z','#d99a72',11);P('M206 800 q52 -10 48 52 q-6 66 -60 60z','#d99a72',11);
+ P('M-204 700 q0 -190 204 -190 q204 0 204 190 v170 q-4 270 -204 290 q-200 -20 -204 -290z','#e5a97f',12); // head
+ P('M-210 790 q-24 -270 120 -300 q-16 40 10 62 q100 -44 190 6 q90 20 96 232 q-34 -30 -40 -100 q-14 -58 -70 -62 q-120 22 -214 -16 q-50 40 -56 100 q-4 50 -36 78z','#35261f',10); // hair, thinning
+ P('M-60 548 q60 -22 120 0','none',6);
+ P('M-120 640 q120 -26 240 0','none',6,'opacity=".55"');P('M-96 606 q96 -20 192 0','none',6,'opacity=".4"');
+ // eyes: tired, one eyebrow up
+ for(const k of [-1,1]){o+='<g class="eye">';P(`M${k*92-56} 800 q56 -52 112 0 q-56 44 -112 0z`,'#fff',9);o+=`<circle cx="${k*92+6}" cy="800" r="20" fill="${I}"/><circle cx="${k*92+13}" cy="793" r="6" fill="#fff"/>`;P(`M${k*92-60} 796 q60 -58 120 0 q-60 -22 -120 0z`,'#d0926a',8);P(`M${k*92-48} 846 q48 26 96 0`,'none',6,'opacity=".6"');o+='</g>'}
+ P('M-160 734 q60 -44 134 -10 l-2 26 q-70 -26 -126 6z','#35261f',6);P('M160 712 q-60 -48 -134 -8 l2 26 q70 -30 126 4z','#35261f',6);
+ P('M-14 810 q-46 100 -34 120 q48 34 96 0 q12 -20 -34 -120','#dd9b70',9);
+ P('M-134 1006 q20 -66 134 -58 q114 -8 134 58 q-66 -22 -134 -10 q-68 -12 -134 10z','#35261f',9);          // moustache
+ P('M-46 1040 q46 -10 92 0 q-46 8 -92 0z','#5b1f1c',10,'id="m"');P('M-34 1072 q34 12 68 0','none',6,'opacity=".6"');
+ for(let i=0;i<26;i++){const a=.35+i/25*2.44,r=1;o+=`<path d="M${Math.cos(a)*168*r} ${965+Math.sin(a)*160*r} l3 9" stroke="#8a5a3c" stroke-width="5"/>`}
+ G('translate(214 800) rotate(-62)',()=>{P('M-90 -11 h150 v22 h-150z','#e0a52c',8);P('M60 -11 l34 11 l-34 11z','#f0d2a6',7)}); // pencil behind the ear
+ P('M-130 1500 h0','none',0);
+ for(let y=1470;y<1920;y+=46)P(`M-190 ${y} q190 30 380 0`,'none',5,'opacity=".28"');
+ G('translate(-116 1560)',()=>{P('M-58 0 h116 v120 q-58 26 -116 0z','#6d8057',8);P('M-20 -46 v80','none',13,'stroke="x"');P('M-28 -60 h18 v84 h-18z','#2f6fb0',6)}); // pocket, pen
+});
+// lavalier mic, straight-faced documentary
+G('translate(566 1430)',()=>{P('M-9 0 h18 v40 h-18z','#1a1210',6);P('M0 40 q20 200 -30 480','none',7)});
+o+='<rect width="1080" height="1920" fill="url(#v)"/>';
+document.getElementById('s').innerHTML=o;const m=document.getElementById('m'),svg=document.getElementById('s');
+window.frame=(t,a=0)=>{document.getElementById('cap').innerHTML=t<2.1?'Ben yirmi sene<br>boşuna battım.':'Bir kuruş puan<br>vermediler.';const d=Math.min(1,a*1.5);m.setAttribute('d',`M${-46+d*8} 1040 q${46-d*8} ${-10-d*4} ${92-d*16} 0 q${-46+d*8} ${8+d*74} ${-92+d*16} 0z`);
+ const b=[1.9,3.7].some(x=>t>x&&t<x+.13);document.querySelectorAll('.eye').forEach(e=>{e.style.transformBox='fill-box';e.style.transformOrigin='50% 60%';e.style.transform=b?'scaleY(.12)':''});
+ svg.style.transform=`scale(${1+t*.012}) translate(${Math.sin(t*1.3)*3}px,${Math.sin(t*1.9)*3}px)`};
+document.fonts.ready.then(()=>window.ready=true);
+</script></html>

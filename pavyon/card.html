@@ -1,0 +1,22 @@
+<!doctype html><html lang="tr"><meta charset="utf-8">
+<style>
+@font-face{font-family:Neon;src:url(node_modules/@fontsource/yesteryear/files/yesteryear-latin-400-normal.woff2)}
+@font-face{font-family:RH;font-weight:300 900;src:url(node_modules/@fontsource-variable/red-hat-display/files/red-hat-display-latin-ext-wght-normal.woff2);unicode-range:U+0100-0130,U+0132-0151,U+0154-02FF,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:RH;font-weight:300 900;src:url(node_modules/@fontsource-variable/red-hat-display/files/red-hat-display-latin-wght-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+@font-face{font-family:Num;src:url(node_modules/@fontsource/share-tech-mono/files/share-tech-mono-latin-400-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:#12030a;overflow:hidden;font-family:RH;color:#fbeedd}
+canvas#c{position:absolute;inset:0}
+.top{position:absolute;left:84px;right:84px;top:190px}
+h1{font-weight:850;font-size:158px;line-height:.92;letter-spacing:-3px}
+.sub{font-weight:500;font-size:42px;line-height:1.3;margin-top:34px;color:#f0cdb0;max-width:800px}
+.seal{position:absolute;right:70px;top:1330px;width:268px;height:268px;border-radius:50%;background:#e3202b;color:#fff;display:grid;place-items:center;text-align:center;font-weight:800;font-size:37px;line-height:1.05;transform:rotate(-11deg)}
+.foot{position:absolute;left:84px;right:84px;bottom:236px}
+.foot b{display:block;font-weight:800;font-size:52px;letter-spacing:-1px}
+.foot small{display:block;margin-top:20px;font-size:22px;line-height:1.35;font-weight:500;color:#c99f8d;max-width:860px}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="ui"><div class="top"><h1>Battıkça<br>kazan.</h1><p class="sub">Türkiye’nin ilk pavyon puan kartı.</p></div>
+<div class="seal">Eve ekstre<br>göndermeme<br>garantisi</div>
+<div class="foot"><b>Pavyon Card</b><small>Bu reklam tamamen uydurmadır. Böyle bir kart, böyle bir banka ve böyle bir Kemal yoktur. Olsaydı da limiti yetmezdi.</small></div></div>
+<script type="module" src="card.js"></script></html>
