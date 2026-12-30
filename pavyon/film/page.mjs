@@ -1,0 +1,4 @@
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { createRequire } from 'node:module'; import { extname, join } from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright'), mime = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
+export const serve = () => new Promise(ok => { const s = createServer(async (r, a) => { try { const p = new URL(r.url, 'http://x').pathname, b = await readFile(join(import.meta.dirname, '..', decodeURIComponent(p))); a.writeHead(200, { 'content-type': mime[extname(p)] || 'application/octet-stream' }); a.end(b); } catch { a.writeHead(404).end(); } }).listen(0, () => ok({ port: s.address().port, close: () => s.close() })); });
+export const launch = () => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

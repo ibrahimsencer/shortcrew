@@ -1,0 +1,21 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><style>
+@font-face{font-family:Neon;src:url(../node_modules/@fontsource/yesteryear/files/yesteryear-latin-400-normal.woff2)}
+@font-face{font-family:RH;font-weight:300 900;src:url(../node_modules/@fontsource-variable/red-hat-display/files/red-hat-display-latin-ext-wght-normal.woff2);unicode-range:U+0100-0130,U+0132-0151,U+0154-02FF,U+1E00-1EFF}
+@font-face{font-family:RH;font-weight:300 900;src:url(../node_modules/@fontsource-variable/red-hat-display/files/red-hat-display-latin-wght-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+*{margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#000}svg{position:absolute;inset:0}.bw #s{filter:grayscale(1) contrast(1.15)}
+.cap{position:absolute;left:60px;right:60px;top:1530px;text-align:center;font-family:RH;font-weight:800;font-size:64px;line-height:1.12;color:#fff;-webkit-text-stroke:14px #2a1c14;paint-order:stroke fill;text-wrap:balance}
+.sahne .cap{top:462px}.canlandirma .cap{top:318px;line-height:1.36}.mutfak .cap{top:165px}.riza .cap{top:1650px}.saat .cap{top:440px}.ekstre .cap{top:1600px}
+.puan .cap:not(.road),.ekstre .cap{color:#5c0716;-webkit-text-stroke-color:#fbeedb}
+.canlandirma .cap span{background:#000;-webkit-text-stroke:0;padding:.04em .3em .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+</style><svg id="s" viewBox="0 0 1080 1920" width="1080" height="1920" stroke-linecap="round" stroke-linejoin="round"></svg><div id="c"></div>
+<script type="module">
+import * as scenes from './scenes.js';
+const q = new URLSearchParams(location.search), id = q.get('scene'), T = (await (await fetch('timeline.json')).json()).scenes.find(s => s.id === id), svg = document.getElementById('s'), c = document.getElementById('c');
+await Promise.all(['800 40px RH', '500 40px RH', '40px Neon'].map(f => document.fonts.load(f, 'ığşa')));
+document.body.className = id + (id === 'canlandirma' ? ' bw' : '');
+const L = k => T.lines.find(l => l.id === k) ?? (() => { throw Error(id + ': no line ' + k); })();
+window.frame = i => { const t = i / 30;
+  const S = { dur: T.dur, at: k => L(k).start, end: k => L(k).start + L(k).dur, m: who => { const l = T.lines.find(l => l.who === who && t >= l.start && t < l.start + l.dur); return l ? l.amp[Math.floor((t - l.start) * 30)] ?? 0 : 0; } };
+  svg.innerHTML = scenes[id](t, S); const k = T.caps.find(k => t >= k.a && t < k.b); c.innerHTML = k ? `<div class="cap${id === 'puan' && t >= S.at('v5') ? ' road' : ''}"><span>${k.text}</span></div>` : ''; };
+window.frame(q.get('f') ?? 0); window.ready = true;
+</script></html>

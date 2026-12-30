@@ -106,7 +106,7 @@ window.frame = t => {
   const m = THREE.MathUtils, e = m.smootherstep(t, 1.3, 3.0), L = (a, b) => a + (b - a) * e;
   flip(m.clamp((t - .5) / 1.9, 0, 1));
   pose(L(-.55, -.30) + .03 * Math.sin(t), L(-.42, .36) + .05 * Math.sin(t * .8), L(-.34, .20), L(10, 0), L(0, -8), L(1.9, 1));
-  const ui = document.getElementById('ui'); if (ui) { const s = (sel, at) => { const v = m.smoothstep(t, at, at + .35), el = ui.querySelector(sel); el.style.opacity = v; el.style.translate = `0 ${(1 - v) * 40}px`; }; s('.sub', 2.5); s('h1', 3.3); s('.foot', 2.5); s('.seal', 3.9); }
+  const ui = document.getElementById('ui'); if (ui) { const s = (sel, at) => { const v = m.smoothstep(t, at, at + .35), el = ui.querySelector(sel); el.style.opacity = v; el.style.translate = `0 ${(1 - v) * 40}px`; }; s('.sub', 2.5); s('h1', n('h', 3.3)); s('.foot', 2.5); s('.seal', n('h', 3.3) + .7); }
 };
 if (q.has('t')) window.frame(+q.get('t'));
 window.ready = true;

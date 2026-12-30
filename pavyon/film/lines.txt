@@ -1,0 +1,24 @@
+k1|5|0.3|0.4|0.7|kref.wav|Ben yirmi sene boşuna battım. Bir kuruş puan vermediler.
+v1|5,6|0.6|0.3|0.6||Hesap geliyor, puan gelmiyor muydu?
+k2|5,6|0.3|0.4|0.7|kref.wav|Bir gece hesap geldi.
+k3|5,6|0.3|0.4|0.7|kref.wav|Hâlâ geliyor.
+v2|5,6|0.6|0.3|0.6||Artık her batışın bir karşılığı var. Türkiye'nin ilk pavyon puan kartı: Pavyon Kart.
+v3|5,6,7|0.6|0.3|0.6||Kırk bin lira harcayın, bir puan kazanın.
+v4|5,6,7|0.6|0.3|0.6||Yüz puana, meyve tabağı.
+v5|5,6,7|0.6|0.3|0.6||Bin puana, sattığınız tarlaya günübirlik gezi.
+v6|5,6|0.6|0.3|0.6||Nakit mi yok? Saatinizle ödeyin.
+v7|5,6|0.6|0.3|0.6||Assolist müşterilerimizin adı sahneden okunur.
+a1|5,6|0.9|0.3|0.8|ref_anons.wav|Şeref verdiniz, Kamil Bey!
+k4|5,6,7|0.3|0.4|0.7|kref.wav|Kemal.
+a2|5,6|0.9|0.3|0.8|ref_anons.wav|Kemal Bey de gelmiş! İki hesap!
+v8|5,6|0.6|0.3|0.6||Bir sorununuz mu var? Müşteri temsilcimiz Rıza, sabah beşe kadar yanınızda.
+r1|5,6,7|0.3|0.4|0.6|ref_riza.wav|Buyur abi.
+k5|5,6|0.3|0.4|0.7|kref.wav|Bir itirazım vardı.
+k6|5,6,7|0.3|0.4|0.7|kref.wav|Yokmuş.
+v11|5,6,7|0.6|0.3|0.6||Mobil uygulamamız, sizi hiç yalnız bırakmaz.
+v9|5,6|0.6|0.3|0.6||Ve en önemlisi, gizlilik. Ekstrenizde sadece nalbur yazar. Kimse anlamaz.
+n1|5,6,7|0.4|0.4|0.6|ref_nermin.wav|Kemal.
+k7|5,6,7|0.3|0.4|0.7|kref.wav|Efendim.
+n2|8,9,10,11,12|0.4|0.4|0.6|ref_nermin.wav|Nalbur sensin, Kemal.
+k8|5,6,7|0.3|0.4|0.7|kref.wav|Eskiden de batıyordum. Ama şimdi puanım var.
+v10|6,7,8|0.6|0.3|0.6||Pavyon Kart. Battıkça kazan.
